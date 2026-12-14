@@ -371,7 +371,7 @@ html.noscroll::-webkit-scrollbar,html.noscroll body::-webkit-scrollbar{display:n
     <li><b>Innstillinger:</b> Volum, mikrofon og skjerm.</li>
     <li>Bandet prøver å spille videre når skjermen er av, men iPhone kan stoppe det. La «Hold skjermen på» stå på for å være sikker.</li>
   </ul>
-  <p style="font-size:13px;opacity:.6;margin:16px 0 0">v. 0.007</p>
+  <p style="font-size:13px;opacity:.6;margin:16px 0 0">v. 0.008</p>
 </div>
 </section>
 <nav class="bar" aria-label="Meny"><button data-sh="stil" aria-pressed="false" aria-label="Spilling"><svg viewBox="0 0 24 24"><ellipse cx="6" cy="18" rx="2.8" ry="2.3" fill="currentColor"/><ellipse cx="17" cy="16" rx="2.8" ry="2.3" fill="currentColor"/><path d="M8.7 18V6l11-2.5V16"/></svg><span>Spilling</span></button><button data-sh="lyd" aria-pressed="false" aria-label="Lyd"><svg viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg><span>Lyd</span></button><button data-sh="inst" aria-pressed="false" aria-label="Innstillinger"><svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span>Innstillinger</span></button><button data-sh="hjelp" aria-pressed="false" aria-label="Hjelp"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.6v.6"/><circle cx="12" cy="17.3" r=".6" fill="currentColor"/></svg><span>Hjelp</span></button></nav>
@@ -940,7 +940,7 @@ function renderRings(cv,S,endA=0,all=false,H=S){
   let my=cy;
   if(sp>0){const L=[['d',cy-gap*sp,1],['b',cy,Math.min(1,sp*1.6)],['s',cy+gap*sp,Math.min(1,sp*1.3)]];
     drawOuter(S,scl);set(WRS.b,cx,cy,scl*(.55+.45*L[1][2]),L[1][2]*(ON.b?1:.35));
-    {const lx=cx-S*scf*.38-4*S/136;g.fillStyle='#fff';g.font='700 '+Math.round(Math.max(11,5*S/136))+'px Archivo,system-ui,sans-serif';g.textAlign='right';g.textBaseline='middle';
+    {const lx=2;g.fillStyle='#fff';g.font='700 '+Math.round(Math.max(11,5*S/136))+'px Archivo,system-ui,sans-serif';g.textAlign='left';g.textBaseline='middle';
       for(const [q,y] of L){g.globalAlpha=.6*Math.max(0,(sp-.6)/.4);g.fillText(({d:'TROMMER',b:'BASS',s:'SYNTH'})[q],lx,y)}g.globalAlpha=1}}
   else set(WRS[inst==='a'?'d':inst],cx,cy,1,1);
   g.globalAlpha=1;
@@ -1708,7 +1708,7 @@ for(const el of [$('grid')]){
 chips();grid();
 
 // Home-screen apps keep an old copy of the page: look for a newer version and load it
-const APPV=7;
+const APPV=8;
 async function checkUpdate(){
   try{const ac=new AbortController();setTimeout(()=>ac.abort(),6000);const r=await fetch('./?nocache='+Date.now(),{cache:'no-store',signal:ac.signal});const t=await r.text();
     const m=t.match(/const APPV=(\d+);/);
