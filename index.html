@@ -236,6 +236,10 @@ html.noscroll::-webkit-scrollbar,html.noscroll body::-webkit-scrollbar{display:n
 #focus.on #fplay.press{transform:scale(1.07);transition:transform .5s ease-out}#focus.on #fplay.armed{transform:scale(1.09);transition:transform .15s ease-out}
 #focus:not(.on) #fbpm,#focus:not(.on) #fplay{transition-delay:0s;transition-duration:.18s}
 #wave{cursor:pointer}
+#focus.all #bigwave{height:var(--h);top:calc(var(--ft) + 4px)}
+#focus.all{--ft:calc(env(safe-area-inset-top) + 72px);--h:calc(100% - var(--ft) - 132px - env(safe-area-inset-bottom))}
+#focus.all #fsrow{height:var(--ft)}
+#focus.all #bgwave{width:72px;height:72px;left:calc(50% + min(var(--s)/2,42vw) - 72px);top:calc(var(--ft) + var(--h)/6 - 36px)}
 </style>
 <div id="focus" aria-hidden="true"><canvas id="bigwave" aria-label="Lukk fokusvisning"></canvas><canvas id="bgwave" aria-hidden="true"></canvas><div id="fsrow"><button class="fc" data-d="-1" aria-label="Forrige stil">‹</button><div id="fstyle"></div><button class="fc" data-d="1" aria-label="Neste stil">›</button></div><div class="fbar"><div id="fbpm"><span>100</span><small>BPM</small></div><button id="fplay" aria-label="Spill av"><svg class="pl" viewBox="0 0 24 24"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg><svg class="ps" viewBox="0 0 24 24"><rect x="6" y="5" width="4.2" height="14" rx="1.2"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.2"/></svg></button></div></div>
 <div class="scrim" id="scrim" hidden></div>
@@ -342,7 +346,7 @@ html.noscroll::-webkit-scrollbar,html.noscroll body::-webkit-scrollbar{display:n
   <h3>Stil og egne mønstre</h3>
   <ul>
     <li>Bytt stil med pilene ‹ › eller ved å sveipe sideveis på stilnavnet. Stilen gjelder hele bandet.</li>
-    <li>Sveip sidelengs på navnet øverst (eller trykk på det) for å gå rundt mellom theBand, Trommis, Bassa og Synthic. theBand viser hjulene til alle instrumentene som er på, og den store visningen har tre sett med ringer: trommer øverst, bass nede til venstre og synth nede til høyre. Trommis, Bassa og Synthic viser ett instrument, med en bryter som slår det av eller på.</li>
+    <li>Sveip sidelengs på navnet øverst (eller trykk på det) for å gå rundt mellom theBand, Trommis, Bassa og Synthic. theBand viser hjulene til alle instrumentene som er på, og den store visningen har tre sett med ringer under hverandre: trommer, bass og synth. Trommis, Bassa og Synthic viser ett instrument, med en bryter som slår det av eller på.</li>
     <li>Hvert hjul er én lyd, og prikkene er slagene. Dra opp på et hjul for flere slag og ned for færre. Trykk på en prikk for å slå den av eller på. Trykk i midten for å flytte slagene ett steg.</li>
     <li><b>Bass:</b> grunntone, kvint og oktav. Stilene spiller grunntonen i en egen rytme som går sammen med basstromma, og oktaver i disco og funk.</li>
     <li>Hjul uten slag vises ikke. Knappene under hjulene, for eksempel «+ Kvint», legger dem til. Drar du et hjul ned til null slag, forsvinner det.</li>
@@ -367,7 +371,7 @@ html.noscroll::-webkit-scrollbar,html.noscroll body::-webkit-scrollbar{display:n
     <li><b>Innstillinger:</b> Volum, mikrofon og skjerm.</li>
     <li>Bandet prøver å spille videre når skjermen er av, men iPhone kan stoppe det. La «Hold skjermen på» stå på for å være sikker.</li>
   </ul>
-  <p style="font-size:13px;opacity:.6;margin:16px 0 0">v. 0.005</p>
+  <p style="font-size:13px;opacity:.6;margin:16px 0 0">v. 0.006</p>
 </div>
 </section>
 <nav class="bar" aria-label="Meny"><button data-sh="stil" aria-pressed="false" aria-label="Spilling"><svg viewBox="0 0 24 24"><ellipse cx="6" cy="18" rx="2.8" ry="2.3" fill="currentColor"/><ellipse cx="17" cy="16" rx="2.8" ry="2.3" fill="currentColor"/><path d="M8.7 18V6l11-2.5V16"/></svg><span>Spilling</span></button><button data-sh="lyd" aria-pressed="false" aria-label="Lyd"><svg viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg><span>Lyd</span></button><button data-sh="inst" aria-pressed="false" aria-label="Innstillinger"><svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span>Innstillinger</span></button><button data-sh="hjelp" aria-pressed="false" aria-label="Hjelp"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.6v.6"/><circle cx="12" cy="17.3" r=".6" fill="currentColor"/></svg><span>Hjelp</span></button></nav>
@@ -789,14 +793,18 @@ function wev(k,t,v){wpush(k,t,v,'d')}
 function wevB(k,t,v){wpush(k==='BF'?1:k==='BO'?2:0,t,v,'b')}
 function wevS(k,t,v){wpush(k==='SP'?0:k==='SA'?1:2,t,v,'s')}
 let wlast=0,focusOn=false;
+let fspA=0,fspB=0,fspT0=0,fspD=1;
+function fspGo(to,delay,dur){const n=performance.now();fspA=fspNow();fspB=to;fspT0=n+delay;fspD=dur}
+function fspNow(){const q=Math.max(0,Math.min(1,(performance.now()-fspT0)/fspD)),e=q<.5?4*q*q*q:1-Math.pow(-2*q+2,3)/2;return fspA+(fspB-fspA)*e}
 // Focus view: tap the rings to open a big, simple view; tap again to go back.
 // The big rings grow out of the small ones (FLIP animation) and shrink back into them.
 function flip(open){
   const f=$('focus'),big=$('bigwave'),sm=$('wave');
   const a=sm.getBoundingClientRect();
-  if(open){f.classList.toggle('mic',listening);big.style.transition='';big.style.opacity='1';document.documentElement.classList.add('noscroll');$('fstyle').textContent=STY[style].n;focusOn=true;f.classList.add('vis','on');f.setAttribute('aria-hidden','false');renderRings(big,big.clientWidth||300)}
+  if(open){f.classList.toggle('all',inst==='a');fspGo(inst==='a'?1:0,280,900);f.classList.toggle('mic',listening);big.style.transition='';big.style.opacity='1';document.documentElement.classList.add('noscroll');$('fstyle').textContent=STY[style].n;focusOn=true;f.classList.add('vis','on');f.setAttribute('aria-hidden','false');renderRings(big,big.clientWidth||300)}
   else{f.classList.remove('on');f.setAttribute('aria-hidden','true')}
-  const b=big.getBoundingClientRect(),sc=a.width/b.width,tx=a.left-b.left,ty=a.top-b.top;
+  if(!open)fspGo(0,0,420); // the three sets glide back into one while the view shrinks
+  const b=big.getBoundingClientRect(),sc=a.width/b.width,tx=a.left-b.left,ty=a.top-b.top+a.height/2-sc*b.height/2;
   const from=`translate(${tx}px,${ty}px) scale(${sc})`;
   // make the rings come alive while they travel
   if(open)for(const R of WALL){R.e=Math.max(R.e,.8);R.p=R.p.map(x=>x+2+Math.random()*3)}
@@ -804,7 +812,7 @@ function flip(open){
   if(big._an)big._an.cancel();
   if(open){
     // glide down from the small rings and settle smoothly
-    const off=b.width*(1-1.07)/2,pop=`translate(${off}px,${off}px) scale(1.07)`;
+    const pop=`translate(${b.width*(1-1.07)/2}px,${b.height*(1-1.07)/2}px) scale(1.07)`;
     // arrives already swelling (scale peaks as it lands), then settles to its size
     big._an=big.animate([
       {transform:from,easing:'cubic-bezier(.3,.8,.4,1)'},
@@ -812,7 +820,7 @@ function flip(open){
       {transform:'none'}],{duration:560});
   }else{
     // glide back up into place
-    const at=f2=>{const o=b.width*sc*(1-f2)/2;return `translate(${tx+o}px,${ty+o}px) scale(${sc*f2})`};
+    const at=f2=>`translate(${tx+b.width*sc*(1-f2)/2}px,${ty+b.height*sc*(1-f2)/2}px) scale(${sc*f2})`;
     const under=at(.88),over=at(1.025);
     big.style.opacity='1';big.style.transition='';
     big._an=big.animate([
@@ -894,44 +902,47 @@ function drawWave(){
   // stop square in the rings from the long press until the beat has stopped, fading in and out
   const endOn=playing&&(outroReq||!!(outro&&outro.manual));endA+=((endOn?1:0)-endA)*Math.min(1,dt/(endOn?.12:.25));if(endA<.01&&!endOn)endA=0;
   renderRings($('wave'),136,endA);
-  if(focusOn){const c=$('bigwave');renderRings(c,c.clientWidth||300,endA,inst==='a');$('fbpm').firstChild.textContent=Math.round(bpm)}
+  if(focusOn){const c=$('bigwave');renderRings(c,c.clientWidth||300,endA,inst==='a',c.clientHeight||300);$('fbpm').firstChild.textContent=Math.round(bpm)}
 }
 // Countdown: one ring at a time, from the inside out, and a fourth, bigger ring on the last count
 let cntStart=null,cntShown=-1,cntHideAt=0,endA=0;
 let ripAt=-1e9,ripPh=[0,0,0];function ripple(){ripAt=performance.now();ripPh=ripPh.map(()=>Math.random()*6.28)}
-function renderRings(cv,S,endA=0,all=false){
-  if(!cv)return;const rt=(performance.now()-ripAt)/1000;const dpr=window.devicePixelRatio||1,px=Math.round(S*dpr);
-  if(cv.width!==px){cv.width=cv.height=px}
-  const g=cv.getContext('2d'),k=S/136;g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,S,S);
+function renderRings(cv,S,endA=0,all=false,H=S){
+  if(!cv)return;if(!all)H=S;const rt=(performance.now()-ripAt)/1000;const dpr=window.devicePixelRatio||1,px=Math.round(S*dpr),py=Math.round(H*dpr);
+  if(cv.width!==px||cv.height!==py){cv.width=px;cv.height=py}
+  const g=cv.getContext('2d'),k=S/136,cx=S/2,cy=H/2;g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,S,H);
   if(tapNum!==null&&tapNum>=1&&tapNum<=4){
     // the new ring shows at once, together with the number; the previous one fades out quickly from the same moment
     const n=4-tapNum,CD=[WR[2],WR[1],WR[0],{r:.43,w:3,c:'#4cc26e'}],pa=n>0?Math.max(0,1-rt/.05):0;
-    const ring=(R,al)=>{if(al<=0)return;g.beginPath();g.arc(S/2,S/2,S*R.r,0,Math.PI*2);g.lineWidth=R.w*Math.max(1,k*.8);g.strokeStyle=R.c;g.globalAlpha=.55*al;g.stroke()};
+    const ring=(R,al)=>{if(al<=0)return;g.beginPath();g.arc(cx,cy,S*R.r,0,Math.PI*2);g.lineWidth=R.w*Math.max(1,k*.8);g.strokeStyle=R.c;g.globalAlpha=.55*al;g.stroke()};
     ring(CD[Math.max(0,n-1)],pa);ring(CD[n],1);g.globalAlpha=1;
-    g.fillStyle='#fff';g.font='800 '+Math.round(30*k)+'px Archivo,system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(String(tapNum),S/2,S/2+k);return}
+    g.fillStyle='#fff';g.font='800 '+Math.round(30*k)+'px Archivo,system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(String(tapNum),cx,cy+k);return}
   // play with count-in: before the first number the rings fade out one by one, outermost first
   const hd=cntStart!==null&&tapNum===null?(performance.now()-cntHideAt)/1000:-1;
-  const set=(Rs,cx,cy,sc)=>{for(let i=0;i<Rs.length;i++){const R=Rs[i];
+  const set=(Rs,x0,y0,sc,al)=>{if(al<=0)return;for(let i=0;i<Rs.length;i++){const R=Rs[i];
     const hf=hd<0?1:Math.max(0,Math.min(1,1-(hd-i*.04)/.1)),he=hf*hf*(3-2*hf);if(he<=0)continue;
     const base=S*sc/2*R.r*2*(.93+.07*he),amp=base*R.a*R.e;
     g.beginPath();
     for(let n=0;n<=120;n++){const th=n/120*Math.PI*2;
       const r=base*(1+.24*R.e)+amp*(.55*Math.sin(3*th+R.p[0])+.3*Math.sin(5*th+R.p[1])+.15*Math.sin(8*th+R.p[2]));
-      const x=cx+r*Math.cos(th),y=cy+r*Math.sin(th);n?g.lineTo(x,y):g.moveTo(x,y)}
-    g.closePath();g.lineWidth=R.w*Math.max(1,k*.8*(all?.75:1));g.strokeStyle=R.c;g.globalAlpha=(.55+.45*Math.min(1,R.e*1.5))*he*(all&&!ON[Rs===WRS.d?'d':Rs===WRS.b?'b':'s']?.35:1);g.stroke();
+      const x=x0+r*Math.cos(th),y=y0+r*Math.sin(th);n?g.lineTo(x,y):g.moveTo(x,y)}
+    g.closePath();g.lineWidth=R.w*Math.max(1,k*.8*Math.max(.6,sc));g.strokeStyle=R.c;g.globalAlpha=(.55+.45*Math.min(1,R.e*1.5))*he*al;g.stroke();
   }};
-  // theBand's big view: drums at the top, bass at the bottom left, synth at the bottom right, each with its name
-  const PL=[['d',.5,.3,'Trommer',-1],['b',.25,.74,'Bass',1],['s',.75,.74,'Synth',1]];
-  if(all){for(const [q,x,y] of PL)set(WRS[q],S*x,S*y,.46);
-    if(hd<0){g.globalAlpha=.6;g.fillStyle='#fff';g.font='700 '+Math.round(11*k*.75)+'px Archivo,system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';
-      for(const [q,x,y,n,d] of PL)g.fillText(n.toUpperCase(),S*x,S*(y+d*.235));g.globalAlpha=1}}
-  else set(WRS[inst==='a'?'d':inst],S/2,S/2,1);
+  // theBand's big view: drums, bass and synth under each other. They grow out of one set in the middle
+  // (sp = 0) and glide to their places (sp = 1): the drums rise, the synth sinks, the bass swells out in the middle.
+  const sp=all?Math.max(0,Math.min(1,fspNow())):0;let my=cy;
+  if(sp>0){const gap=H/3,scf=Math.min(.62,gap*.8/(.84*S)),scl=1+(scf-1)*sp;
+    const L=[['d',cy-gap*sp,1],['b',cy,Math.min(1,sp*1.6)],['s',cy+gap*sp,Math.min(1,sp*1.3)]];
+    for(const [q,y,al] of L)set(WRS[q],cx,y,q==='d'?scl:scl*(.55+.45*al),al*(ON[q]?1:.35));
+    if(hd<0){const lx=cx-S*scf*.38-8*k*.5;g.fillStyle='#fff';g.font='700 '+Math.round(Math.max(11,5*k))+'px Archivo,system-ui,sans-serif';g.textAlign='right';g.textBaseline='middle';
+      for(const [q,y] of L){g.globalAlpha=.6*Math.max(0,(sp-.6)/.4);g.fillText(({d:'TROMMER',b:'BASS',s:'SYNTH'})[q],lx,y)}g.globalAlpha=1}}
+  else set(WRS[inst==='a'?'d':inst],cx,cy,1,1);
   g.globalAlpha=1;
   if(endA>0&&tapNum===null){g.globalAlpha=endA;g.fillStyle='#ff8a2b';
     // a filled square: the stop symbol, slightly rounded, growing a little as it fades in
-    const a=22*k*(.85+.15*endA),r=2.5*k;g.beginPath();if(g.roundRect)g.roundRect(S/2-a/2,S/2-a/2,a,a,r);else g.rect(S/2-a/2,S/2-a/2,a,a);g.fill();g.globalAlpha=1}
-  if(tapNum===null&&cntStart===null&&endA<.5&&(ON.b||ON.s)){g.fillStyle='rgba(255,255,255,.92)';g.font='800 '+Math.round(20*k)+'px Archivo,system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(NOTE[root]+rootQ,S/2,all?S*.6:S/2+k)}
-  if(tapNum!==null){g.fillStyle='#fff';g.font='800 '+Math.round(30*k)+'px Archivo,system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(String(tapNum),S/2,S/2+k)}
+    const a=22*k*(.85+.15*endA)*(1-.35*sp),r=2.5*k;g.beginPath();if(g.roundRect)g.roundRect(cx-a/2,my-a/2,a,a,r);else g.rect(cx-a/2,my-a/2,a,a);g.fill();g.globalAlpha=1}
+  if(tapNum===null&&cntStart===null&&endA<.5&&(ON.b||ON.s)){g.fillStyle='rgba(255,255,255,.92)';g.font='800 '+Math.round(20*k*(1-.45*sp))+'px Archivo,system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(NOTE[root]+rootQ,cx,my+k)}
+  if(tapNum!==null){g.fillStyle='#fff';g.font='800 '+Math.round(30*k)+'px Archivo,system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(String(tapNum),cx,cy+k)}
 }
 const tHits=[];function tone_(t,d){tHits.push([t,d]);if(tHits.length>24)tHits.shift()}
 // is the mic (analysed over the last ~90 ms) likely hearing one of our own tonal drums right now?
@@ -1691,7 +1702,7 @@ for(const el of [$('grid')]){
 chips();grid();
 
 // Home-screen apps keep an old copy of the page: look for a newer version and load it
-const APPV=5;
+const APPV=6;
 async function checkUpdate(){
   try{const ac=new AbortController();setTimeout(()=>ac.abort(),6000);const r=await fetch('./?nocache='+Date.now(),{cache:'no-store',signal:ac.signal});const t=await r.text();
     const m=t.match(/const APPV=(\d+);/);
