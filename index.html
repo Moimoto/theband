@@ -1,0 +1,1670 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>theBand</title>
+<meta name="claude:search" content="Et lite band som lytter på gitarspillet ditt via mikrofonen og spiller trommer, bass og synth i takt med deg. Bandet kan lære akkordrunden din over 4 eller 8 takter og spille den i loop, eller holde seg til én toneart, i stiler som rock, pop, funk, disco, ballade og bossa nova. Stor tempovisning, play og tap beat, og hjul for hvert instrument i faner, på en nesten sort flate med et varmt lys i midten.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%231c0e0a%22/%3E%3Ctext%20x%3D%2232%22%20y%3D%2245%22%20text-anchor%3D%22middle%22%20font-family%3D%22Archivo%2CArial%2Csans-serif%22%20font-weight%3D%22800%22%20font-size%3D%2238%22%20fill%3D%22%23fff%22%3Eb%3C/text%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="theBand">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#060302">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:#060302;--ink:#fff;--acc:#ff8a2b;--warm:linear-gradient(160deg,#ffb15c 0%,#ff8a2b 55%,#e8601c 100%);--soft:rgba(255,255,255,.12);--line:rgba(255,255,255,.35)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body,button,input,label,canvas{touch-action:manipulation}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+main{max-width:720px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) 16px 40px}
+body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(120% 90% at 50% 35%,#24130e 0%,#120806 45%,#030205 100%)}
+button{font:inherit;color:inherit;cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:0 16px;background:var(--soft)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<style>
+header{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+h1{font-size:34px;line-height:1.05;margin:0;font-weight:800}
+.read{display:grid;grid-template-columns:1fr auto;align-items:center;gap:12px;margin:20px 0 8px}
+.bpm{font-size:clamp(88px,26vw,150px);font-weight:800;line-height:.9;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.bpm small{font-size:18px;letter-spacing:0;font-weight:700;margin-left:6px;opacity:.8}
+.dots{display:grid;gap:10px;justify-items:center}
+#wave{width:136px;height:136px;display:block;margin:-9px}
+#gwave{width:52px;height:52px;display:block}
+.lbl{font-size:13px;opacity:.8}
+#gwave{transition:opacity .3s}.dots.nomic #gwave{opacity:0}
+#wave{transition:transform .35s cubic-bezier(.3,.8,.4,1)}.dots.nomic #wave{transform:translateY(var(--wdy,31px))}
+.meter{height:2px;background:var(--soft);border-radius:1px;overflow:hidden;margin:8px 0 14px}
+.meter i{display:block;height:100%;width:0;background:var(--acc);transition:width .05s}
+</style>
+<header><h1>theBand</h1></header>
+<div class="read">
+  <div class="bpm"><span id="bpm">100</span><small>BPM</small></div>
+  <div class="dots nomic"><canvas id="wave" aria-hidden="true"></canvas><canvas id="gwave" title="Gitar" aria-hidden="true"></canvas></div>
+</div>
+<style>
+.tp{display:grid;gap:8px;margin:4px 0 14px}
+#tslider{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:transparent;margin:0;touch-action:none}
+#tslider::-webkit-slider-runnable-track{height:10px;border-radius:5px;background:rgba(255,255,255,.35)}
+#tslider::-moz-range-track{height:10px;border-radius:5px;background:rgba(255,255,255,.35)}
+#tslider::-webkit-slider-thumb{-webkit-appearance:none;width:34px;height:34px;border-radius:50%;background:var(--warm);border:3px solid #fff;margin-top:-12px}
+#tslider::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:var(--warm);border:3px solid #fff}
+.tl{display:flex;justify-content:space-between;font-size:13px;opacity:.8}
+.tb{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.tb button{font-weight:800;font-size:18px;padding:0;touch-action:manipulation}
+#auto{font-size:14px;font-weight:700}
+#auto[aria-pressed=true]{background:var(--warm);color:#1a0c04}
+</style>
+<div class="tp">
+  <input type="range" id="tslider" min="40" max="220" step="1" value="100" aria-label="Tempo">
+  <div class="tl"><span>40</span><span>Tempo</span><span>220</span></div>
+  <div class="tb">
+    <button data-d="-5" aria-label="Senk tempo med 5">−5</button>
+    <button data-d="-1" aria-label="Senk tempo med 1">−1</button>
+    <button id="auto" aria-pressed="true" title="Automatisk tempo fra gitaren">Auto</button>
+    <button data-d="1" aria-label="Øk tempo med 1">+1</button>
+    <button data-d="5" aria-label="Øk tempo med 5">+5</button>
+  </div>
+</div>
+<div class="meter"><i id="lvl"></i></div>
+
+<style>
+.main{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:center}
+#play{width:76px;height:76px;min-height:0;padding:0;border-radius:50%;background:var(--warm);color:#1a0c04;display:grid;place-items:center;transition:transform .5s ease-out;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 6px 18px rgba(232,96,28,.35)}
+#play svg{width:30px;height:30px;fill:currentColor}
+#play.press{transform:scale(1.07)}#play.armed{transform:scale(1.09);transition-duration:.15s}
+#play .ps{display:none}#play.on .pl{display:none}#play.on .ps{display:block}
+#go{background:transparent;border:2px solid var(--line);color:var(--ink);min-height:64px;padding:0;display:grid;place-items:center}
+#go svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#go .cnt{font-size:30px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+#go.stop{border-color:var(--acc);color:var(--acc);background:rgba(255,138,43,.12)}
+#tap{font-weight:800;font-size:17px;min-height:64px;padding:0 10px;border:2px solid var(--line);background:transparent}
+#tap.fl{animation:tapfl .4s ease-out}
+@keyframes tapfl{from{background:#ff8a2b;border-color:#ff8a2b}to{background:transparent}}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.row button{flex:1 1 auto}
+</style>
+<div class="main">
+  <button id="go" aria-label="Lytt på gitaren" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></button>
+  <button id="play" aria-label="Spill av"><svg class="pl" viewBox="0 0 24 24"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg><svg class="ps" viewBox="0 0 24 24"><rect x="6" y="5" width="4.2" height="14" rx="1.2"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.2"/></svg></button>
+  <button id="tap">Tap beat</button>
+</div>
+
+<style>
+.grid{margin:22px 0 6px;padding:14px 12px 12px;border-radius:16px;background:var(--soft);display:grid;gap:5px}
+.gh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+.gh{touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab;margin:-6px -6px 8px;padding:2px 0}
+.gh b{font-size:24px;font-weight:800;line-height:1.1;flex:1;text-align:center;display:block}
+.gh b.in-l{animation:inl .22s ease-out}.gh b.in-r{animation:inr .22s ease-out}
+@keyframes inl{from{transform:translateX(40px);opacity:0}}@keyframes inr{from{transform:translateX(-40px);opacity:0}}
+.ga{width:44px;height:44px;min-height:0;padding:0;background:transparent;font-size:26px;line-height:1;color:rgba(255,255,255,.55);flex:none}
+
+
+.gr{display:grid;grid-template-columns:64px repeat(16,minmax(0,1fr));gap:3px;align-items:center}
+.gr b{font-size:13px;font-weight:700}
+.c{aspect-ratio:1;border-radius:4px;background:rgba(255,255,255,.12)}
+.c:nth-child(4n+2){background:rgba(255,255,255,.22)}
+.c.v1{background:#fff}.c.v2{background:rgba(255,255,255,.75)}.c.v3{background:rgba(255,255,255,.4)}
+.c.o{background:var(--acc)}
+.c.now{outline:2px solid var(--acc);outline-offset:1px}
+</style>
+<div class="grid" id="grid"></div>
+
+<style>
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{border:2px solid transparent}
+.chips button[aria-pressed=true]{background:var(--warm);color:#1a0c04;font-weight:700}
+</style>
+<style>
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px 20px;margin-top:6px}
+.ctl label{display:grid;gap:4px;font-size:15px}
+input[type=range]{width:100%;accent-color:var(--acc);height:32px}
+.chk{display:flex!important;grid-auto-flow:column;align-items:center;gap:10px!important;min-height:44px}
+.chk{cursor:pointer;user-select:none}
+select{font:inherit;font-size:16px;color:var(--ink);background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.2);border-radius:10px;min-height:44px;padding:0 12px;width:100%}
+select option{color:#000}
+input.fill{-webkit-appearance:none;appearance:none;height:32px;background:transparent}
+input.fill::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(to right,var(--acc) 0 var(--p,12.5%),rgba(255,255,255,.2) var(--p,12.5%))}
+input.fill::-moz-range-track{height:6px;border-radius:3px;background:linear-gradient(to right,var(--acc) 0 var(--p,12.5%),rgba(255,255,255,.2) var(--p,12.5%))}
+input.fill::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:#fff;margin-top:-9px;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+input.fill::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;border:0}
+.sc{display:flex;justify-content:space-between;padding:0 8px;font-size:12px;opacity:.6;margin-top:-4px}.sc i{font-style:normal;width:14px;text-align:center;transition:color .15s}
+.sc i.on{color:var(--acc);font-weight:800;font-size:15px;opacity:1}
+.sc:has(i.on){opacity:1}.sc i:not(.on){opacity:.55}
+.chk input{-webkit-appearance:none;appearance:none;flex:none;margin:0;width:48px;height:28px;border-radius:14px;background:rgba(255,255,255,.18);position:relative;cursor:pointer;transition:background .18s}
+.chk input::before{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.4);transition:transform .18s}
+.chk input:checked{background:var(--warm)}
+.chk input:checked::before{transform:translateX(20px)}
+</style>
+<style>
+h2{margin:0}
+.sheet{position:fixed;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom));max-height:70vh;overflow-y:auto;z-index:20;background:#1b0f0b;border-top:1px solid var(--line);border-radius:18px 18px 0 0;padding:14px 16px 20px;box-shadow:0 -12px 40px rgba(0,0,0,.6);max-width:720px;margin:0 auto}
+.sheet[hidden],.sheet [hidden]{display:none!important}
+.chips.notes{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}.chips.notes button{padding:0;min-height:44px;font-size:17px}
+.itabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 6px}
+.itabs button{min-height:40px;padding:0 6px;font-weight:700;font-size:15px;background:transparent;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.18)}
+.itabs button[aria-pressed=true]{background:var(--warm);color:#1a0c04;box-shadow:none}
+.itabs button.off{opacity:.45;text-decoration:line-through}
+.ion{justify-content:center;font-size:14px;margin:0 0 6px;min-height:40px!important}
+.sh-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.sh-h h2{font-size:18px;font-weight:800;opacity:1}
+.sh-x{width:48px;height:48px;padding:0;background:transparent;font-size:26px;line-height:1}
+.scrim{position:fixed;inset:0;z-index:15;background:rgba(0,0,0,.45)}
+.scrim[hidden]{display:none}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:90;padding:12px 14px;border-radius:12px;background:#2c1a13;color:#fff;font-size:14px;line-height:1.35;box-shadow:0 6px 24px rgba(0,0,0,.5);opacity:0;transform:translateY(8px);transition:opacity .2s,transform .2s;pointer-events:none}#toast.on{opacity:1;transform:none}
+.tx{display:grid;gap:2px}.tx small,.hint{font-size:13px;line-height:1.35;opacity:.65;font-weight:400}
+.sub{margin:-6px 0 0 4px;padding-left:14px;border-left:2px solid rgba(255,138,43,.45);font-size:18px!important;transition:opacity .2s}.sub.off{opacity:.35;pointer-events:none}
+.rgrp{display:grid;gap:6px;font-size:15px}#micradios{display:grid;gap:2px}
+.ctl .rad{display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer}
+.rad input{-webkit-appearance:none;appearance:none;flex:none;margin:0;width:24px;height:24px;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(255,255,255,.4);position:relative;cursor:pointer;transition:box-shadow .15s}
+.rad input:checked{box-shadow:inset 0 0 0 2px var(--acc)}
+.rad input:checked::before{content:'';position:absolute;inset:6px;border-radius:50%;background:var(--warm)}
+.sheet .ctl label,.sheet .rgrp,.sheet .lead,.sheet label{font-size:20px;font-weight:500}
+.sheet .tx small,.sheet .hint,.sheet #michint,.sheet .ends{font-size:16.5px!important;font-weight:400}
+.sheet .ctl h3.grp{font-size:15px}.sh-h h2{font-size:24px!important}
+.sheet .tips ul{font-size:18px;font-weight:400;line-height:1.5;color:rgba(255,255,255,.86);gap:10px}.sheet .tips b{font-weight:600;color:#fff}.sheet .tips h3{font-size:15px}
+.sheet .chips button{font-size:17px}
+.sheet .ctl>*:not(:first-child):not(.sub){border-top:1px solid rgba(255,255,255,.08);padding-top:14px}.sheet .ctl>h3.grp+*{border-top:0!important;padding-top:0!important}.sheet .ctl>h3.grp:not(:first-child){margin-top:8px}.sheet .rad span{font-weight:400}
+.sheet .chk{flex-direction:row-reverse;justify-content:space-between;align-items:flex-start!important;gap:16px!important}.sheet .chk input{margin-top:0}.sheet .tx{line-height:1.4}.sheet .chk .tx{flex:1}
+.lead{font-size:15px;margin:0 0 8px}.ends{display:flex;justify-content:space-between;font-size:13px;opacity:.65}.ends i{font-style:normal}
+.ctl h3.grp{font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--acc);margin:10px 0 -4px}.ctl h3.grp:first-child{margin-top:0}
+.tips h3{font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--acc);margin:22px 0 8px}.tips h3:first-child{margin-top:4px}
+.tips ul{margin:0;padding-left:18px;font-size:15px;line-height:1.4;display:grid;gap:7px}.tips b{font-weight:700}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(4,1fr);background:rgba(10,6,14,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid rgba(255,255,255,.1);padding:4px 8px env(safe-area-inset-bottom)}
+.bar button{background:transparent;border-radius:12px;min-height:56px;display:grid;place-items:center;gap:2px;padding:4px 0;font-size:11px;font-weight:600;color:rgba(255,255,255,.65)}
+.bar svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.bar button[aria-pressed=true]{color:var(--acc)}
+main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+</style>
+<style>
+#focus{--wy:44%;position:fixed;inset:0;z-index:50;visibility:hidden;pointer-events:none;touch-action:none;--s:min(86vw,52vh,520px)}
+#focus.vis{visibility:visible}
+#focus.mic{--wy:37%}
+html.noscroll,html.noscroll body{overflow:hidden;overscroll-behavior:none;scrollbar-width:none}
+html.noscroll::-webkit-scrollbar,html.noscroll body::-webkit-scrollbar{display:none}#focus.on{pointer-events:auto}
+#focus::before{content:'';position:absolute;inset:0;background:radial-gradient(120% 90% at 50% var(--wy),#24130e 0%,#120806 45%,#030205 100%);opacity:0;transition:opacity .15s ease-out}
+#focus.on::before{opacity:1}
+#focus:not(.on)::before{transition:opacity .3s ease .3s}
+#focus #bigwave{z-index:1}
+#bgwave{position:absolute;width:104px;height:104px;left:calc(50% - 52px);top:calc(var(--wy) + var(--s)/2 + 18px);opacity:0;transform:scale(.6);pointer-events:none}
+#focus.on.mic #bgwave{animation:gpop .6s cubic-bezier(.3,.8,.4,1) .36s both}
+@keyframes gpop{0%{opacity:0;transform:scale(.6)}60%{opacity:1;transform:scale(1.1)}100%{opacity:1;transform:scale(1)}}
+#focus:not(.on) #bgwave{opacity:0;transition:opacity .15s}
+#bigwave{touch-action:none;position:absolute;width:var(--s);height:var(--s);left:calc(50% - var(--s)/2);top:calc(var(--wy) - var(--s)/2);display:block;cursor:pointer;transform-origin:0 0;will-change:transform}
+.fbar{position:absolute;left:50%;transform:translateX(-50%);width:min(340px,84vw);bottom:calc(36px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:center}
+#fsrow{position:absolute;left:0;right:0;top:0;height:calc(37% - var(--s)/2 - 8px);padding:env(safe-area-inset-top) 6px 8px;display:flex;align-items:flex-end;justify-content:space-between}
+#fsrow>*{opacity:0;transform:translateY(-18px);transition:opacity .3s ease .26s,transform .45s cubic-bezier(.22,1,.36,1) .26s}
+#fsrow>:first-child{transform:translate(16px,-18px)}#fsrow>:last-child{transform:translate(-16px,-18px)}
+#focus.on #fsrow>*{opacity:1;transform:none}
+#focus:not(.on) #fsrow>*{transition-delay:0s;transition-duration:.15s}
+#fstyle{font-size:22px;font-weight:800;text-align:center;flex:1}
+.fc{width:44px;height:44px;min-height:0;padding:0;background:transparent;font-size:30px;line-height:1;color:rgba(255,255,255,.55)}
+#fstyle.in-l{animation:inl .22s ease-out}#fstyle.in-r{animation:inr .22s ease-out}
+#fbpm{touch-action:none;cursor:ns-resize;user-select:none;-webkit-user-select:none;padding:8px 4px}
+#fbpm{font-size:56px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.02em;opacity:0;transform:translateY(28px);transition:opacity .3s ease .3s,transform .45s cubic-bezier(.22,1,.36,1) .3s}
+#fbpm small{font-size:15px;font-weight:700;opacity:.7;margin-left:6px;letter-spacing:0}
+#fplay{width:64px;height:64px;min-height:0;padding:0;border-radius:50%;background:var(--warm);color:#1a0c04;display:grid;place-items:center;opacity:0;transform:translateY(28px);transition:opacity .55s ease .34s,transform .45s cubic-bezier(.22,1,.36,1) .34s}
+#fplay svg{width:24px;height:24px;fill:currentColor}#fplay .ps{display:none}#fplay.on .pl{display:none}#fplay.on .ps{display:block}
+#focus.on #fbpm,#focus.on #fplay{opacity:1;transform:none}
+#fplay{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
+#focus.on #fplay.press{transform:scale(1.07);transition:transform .5s ease-out}#focus.on #fplay.armed{transform:scale(1.09);transition:transform .15s ease-out}
+#focus:not(.on) #fbpm,#focus:not(.on) #fplay{transition-delay:0s;transition-duration:.18s}
+#wave{cursor:pointer}
+</style>
+<div id="focus" aria-hidden="true"><canvas id="bigwave" aria-label="Lukk fokusvisning"></canvas><canvas id="bgwave" aria-hidden="true"></canvas><div id="fsrow"><button class="fc" data-d="-1" aria-label="Forrige stil">‹</button><div id="fstyle"></div><button class="fc" data-d="1" aria-label="Neste stil">›</button></div><div class="fbar"><div id="fbpm"><span>100</span><small>BPM</small></div><button id="fplay" aria-label="Spill av"><svg class="pl" viewBox="0 0 24 24"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg><svg class="ps" viewBox="0 0 24 24"><rect x="6" y="5" width="4.2" height="14" rx="1.2"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.2"/></svg></button></div></div>
+<div class="scrim" id="scrim" hidden></div>
+<section class="sheet" id="sh-stil" hidden aria-label="Spilling"><div class="sh-h"><h2>Spilling</h2><button class="sh-x" aria-label="Lukk">✕</button></div>
+<div class="ctl">
+  <h3 class="grp">Start</h3>
+  <label class="chk"><input type="checkbox" id="countin" checked> <span class="tx">Tell ned før bandet starter<small>Viser 4-3-2-1 i ringene når du trykker play.</small></span></label>
+  <h3 class="grp">Underveis</h3>
+  <label class="chk"><input type="checkbox" id="follow"> <span class="tx">Bandet følger tempoet mitt<small>Spiller du fortere eller saktere, justerer bandet seg. Krever mikrofonen.</small></span></label>
+  <label class="chk"><input type="checkbox" id="fill" checked> <span class="tx">Trommebreak hver 8. takt<small>En kort fill som markerer et nytt avsnitt i låten. Bass og synth holder igjen mens trommene spiller den.</small></span></label>
+  <label class="chk"><input type="checkbox" id="cym" checked> <span class="tx">Cymbal etter breaket<small>Et cymbalslag på første slag etter breaket.</small></span></label>
+  <h3 class="grp">Tonene</h3>
+  <div class="rgrp"><span>Slik finner bandet tonene</span><div class="chips" id="hmode"></div><small class="hint" id="hmhint"></small></div>
+  <div class="rgrp" id="roundrow"><span>Lengde på runden</span><div class="chips" id="roundsel"></div><button id="relearn" style="justify-self:start;margin-top:6px">Lær runden på nytt</button></div>
+  <label class="chk" id="autokeyrow"><input type="checkbox" id="autokey" checked> <span class="tx">Finn tonearten fra gitaren<small>Appen lytter noen sekunder og velger tonearten selv. Slå av for å velge den under.</small></span></label>
+  <div class="rgrp"><span>Toneart</span><div class="chips notes" id="rootsel"></div><small class="hint">Brukes i Toneart når appen ikke finner tonearten selv, og før den har hørt deg.</small></div>
+  <label class="chk"><input type="checkbox" id="minor"> <span class="tx">Moll<small>Gjelder tonearten over.</small></span></label>
+  <div class="rgrp"><span>Arpeggio</span><div class="chips" id="arpdir"></div><small class="hint">Rekkefølgen synthen spiller akkordens toner i.</small></div>
+  <h3 class="grp">Slutt</h3>
+  <label class="chk"><input type="checkbox" id="autostop" checked> <span class="tx">Stopp når jeg slutter å spille<small>Mikrofonen lytter etter gitaren. Har den hørt deg spille og det så blir stille, avslutter bandet med en outro.</small></span></label>
+  <label class="sub" id="stopsub">Takter de venter før de avslutter <input type="range" id="stopbars" class="fill" min="0" max="8" step="1" value="1">
+    <span class="sc" id="stopsc" aria-hidden="true"><i>0</i><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i></span></label>
+</div>
+</section>
+<section class="sheet" id="sh-lyd" hidden aria-label="Lyd"><div class="sh-h"><h2>Lyd</h2><button class="sh-x" aria-label="Lukk">✕</button></div>
+<p class="lead">Velg trommesett</p>
+<div class="chips" id="kits"></div>
+<label style="display:grid;gap:4px;font-size:15px;margin-top:16px">Basstromme <input type="range" id="ana" min="0" max="1" step=".01" value=".6"><span class="ends"><i>Naturlig</i><i>Dyp og rund</i></span></label>
+<p id="kitinfo" style="font-size:14px;opacity:.8;margin:8px 0 0"></p>
+<div class="ctl" style="margin-top:18px">
+  <h3 class="grp">Bandet</h3>
+  <label class="chk"><input type="checkbox" id="on-d"> <span class="tx">Trommer</span></label>
+  <label class="sub">Volum <input type="range" id="iv-d" min="0" max="1" step=".01"></label>
+  <label class="chk"><input type="checkbox" id="on-b"> <span class="tx">Bass</span></label>
+  <label class="sub">Volum <input type="range" id="iv-b" min="0" max="1" step=".01"></label>
+  <label class="chk"><input type="checkbox" id="on-s"> <span class="tx">Synth</span></label>
+  <label class="sub">Volum <input type="range" id="iv-s" min="0" max="1" step=".01"></label>
+  <h3 class="grp">Bass</h3>
+  <div class="chips" id="bkits"></div>
+  <label class="chk"><input type="checkbox" id="high"> <span class="tx">Spill bassen en oktav høyere<small>Gjør bassen lettere å høre på telefonens høyttaler, som ikke får med seg de dypeste tonene.</small></span></label>
+  <h3 class="grp">Synth</h3>
+  <div class="chips" id="skits"></div>
+</div>
+
+</section>
+<section class="sheet" id="sh-inst" hidden aria-label="Innstillinger"><div class="sh-h"><h2>Innstillinger</h2><button class="sh-x" aria-label="Lukk">✕</button></div>
+<div class="ctl">
+  <label>Volum <input type="range" id="vol" min="0" max="1" step=".01" value=".8"></label>
+  <label>Hvor lett appen hører gitaren <input type="range" id="sens" min="0" max="1" step=".01" value=".55"><small class="hint">Skru opp hvis appen ikke hører deg. Skru ned hvis den reagerer på andre lyder.</small></label>
+  <label class="chk"><input type="checkbox" id="wake" checked> <span class="tx">Hold skjermen på<small>Skjermen slukker ikke mens bandet spiller.</small></span></label>
+  <div class="rgrp" role="radiogroup" aria-labelledby="miclbl"><span id="miclbl">Mikrofon</span>
+    <select id="micsel" hidden><option value="">Automatisk</option></select>
+    <div id="micradios"></div>
+    <small class="hint" id="michelp"></small>
+    <span id="michint" style="font-size:13px;opacity:.7"></span></div>
+  <label class="chk"><input type="checkbox" id="spk"> <span class="tx">Bandet spilles på høyttaler<small>Slå på hvis du ikke bruker hodetelefoner. Da prøver appen å filtrere bort lyden fra bandet, så den ikke forveksles med gitaren.</small></span></label>
+</div>
+
+</section>
+<style>
+.wheels{display:flex;flex-wrap:wrap;justify-content:center;gap:14px 10px}
+.wheels>.wh{flex:0 0 calc((100% - 20px)/3)}
+.wh{display:grid;justify-items:center;gap:4px;font-size:14px;font-weight:700}
+.wh.m svg[data-k]{opacity:.3}
+.mu{display:flex;align-items:center;justify-content:center;gap:4px;width:100%;max-width:120px;min-height:40px;padding:0 6px;border-radius:10px;background:transparent;box-shadow:inset 0 0 0 1.5px rgba(255,138,43,.4);color:var(--ink);font-size:13px;font-weight:700;overflow:hidden}
+.mu[aria-pressed=true]{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.14)}
+.mu span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.mu svg{flex:none}
+.mu svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.mu .off{display:none}.mu[aria-pressed=true] .on{display:none}.mu[aria-pressed=true] .off{display:block}
+
+.wh svg[data-k]{width:100%;max-width:140px;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.wr{fill:none;stroke:rgba(255,255,255,.1);stroke-width:12}
+.wd{fill:rgba(255,255,255,.22)}.wd.q{fill:rgba(255,255,255,.4)}
+.wd.on{fill:var(--acc)}.wd.now{stroke:#fff;stroke-width:2.5}
+.wc{fill:rgba(255,255,255,.08)}
+.wt{fill:#fff;font:800 15px Archivo,sans-serif;text-anchor:middle;pointer-events:none}
+</style>
+<section class="sheet" id="sh-hjelp" hidden aria-label="Hjelp"><div class="sh-h"><h2>Hjelp</h2><button class="sh-x" aria-label="Lukk">✕</button></div>
+<div class="tips">
+  <h3>Start bandet</h3>
+  <ul>
+    <li><b>Play:</b> Trommer, bass og synth starter med en gang i tempoet som vises. Er nedtelling slått på, ser du 4-3-2-1 i ringene først.</li>
+    <li><b>Tap beat:</b> Trykk 4 ganger i takt. Bandet starter på neste slag i det tempoet. Vil du avbryte, holder du inne knappen på det slaget.</li>
+    <li><b>Mikrofonknappen:</b> Slå an gitaren 4 ganger i takt. Appen finner tempoet og starter bandet. Med «Lær runden» spiller trommene mens bass og synth lytter til akkordene dine først.</li>
+  </ul>
+  <h3>Tonene</h3>
+  <ul>
+    <li><b>Lær runden:</b> start med mikrofonen og spill akkordrunden din i 4 eller 8 takter. Trommene spiller, mens bass og synth er stille og lytter. Akkordene du spiller, vises midt i ringene. Etterpå spiller bandet runden i loop, så du kan improvisere fritt oppå. Starter du med play, spiller bandet runden det lærte sist, eller i tonearten.</li>
+    <li><b>Toneart:</b> bassen spiller grunntonen i tonearten, og synthen en akkord uten ters som passer både i dur og moll. Ingen tone blir feil, men bandet følger ikke akkordbyttene. Tonearten finner appen fra gitaren, eller du velger den selv.</li>
+    <li><b>Følg meg:</b> bass og synth hører hvilken akkord du spiller og bytter etter. De kommer litt etter deg.</li>
+  </ul>
+  <h3>Stopp bandet</h3>
+  <ul>
+    <li><b>Trykk på play:</b> Bandet stopper med en gang.</li>
+    <li><b>Hold inne play:</b> Bandet spiller en kort avslutning og stopper.</li>
+    <li><b>Slutt å spille gitar:</b> Har appen hørt deg spille, avslutter bandet av seg selv når det blir stille. Dette og hvor lenge det venter, velger du under Spilling.</li>
+  </ul>
+  <h3>Tempo</h3>
+  <ul>
+    <li>Dra i glideren, eller trykk på −5, −1, +1 og +5.</li>
+    <li><b>Auto:</b> Tempoet hentes fra gitaren. Endrer du tempoet selv, står det «Manuelt». Trykk på knappen for å gå tilbake til Auto.</li>
+  </ul>
+  <h3>Stil og egne mønstre</h3>
+  <ul>
+    <li>Bytt stil med pilene ‹ › eller ved å sveipe sideveis på stilnavnet. Stilen gjelder hele bandet.</li>
+    <li>Fanene Trommer, Bass og Synth viser hjulene for hvert instrument. Bryteren under fanene slår instrumentet av eller på.</li>
+    <li>Hvert hjul er én lyd, og prikkene er slagene. Dra opp på et hjul for flere slag og ned for færre. Trykk på en prikk for å slå den av eller på. Trykk i midten for å flytte slagene ett steg.</li>
+    <li><b>Bass:</b> grunntone, kvint og oktav. Stilene spiller bare grunntonen, på slagene til basstromma.</li>
+    <li><b>Synth:</b> flate (en akkord som klinger lenge), arpeggio (akkordens toner én og én) og stikk (korte akkordslag).</li>
+    <li>Endrer du noe, lagres det som stilen «My Beat».</li>
+  </ul>
+  <h3>Stor visning</h3>
+  <ul>
+    <li>Trykk på ringene øverst til høyre for å få en stor, enkel visning.</li>
+    <li>Dra opp eller ned for å endre tempo. Sveip sideveis for å bytte stil. Trykk på ringene for å gå tilbake.</li>
+  </ul>
+  <h3>Gitar og mikrofon</h3>
+  <ul>
+    <li>De seks strekene er gitarstrengene, fra dypeste til lyseste. De beveger seg når appen hører deg spille.</li>
+    <li>Bruk hodetelefoner hvis du kan. Da hører ikke mikrofonen bandet. Bruker du høyttaler, slå på «Bandet spilles på høyttaler» under Innstillinger.</li>
+    <li>Hører ikke appen gitaren? Skru opp «Hvor lett appen hører gitaren», eller velg en annen mikrofon under Innstillinger.</li>
+  </ul>
+  <h3>Menyen nederst</h3>
+  <ul>
+    <li><b>Spilling:</b> Nedtelling, break, tonene (Lær runden, Toneart, Følg meg), arpeggio og når bandet skal stoppe.</li>
+    <li><b>Lyd:</b> Trommesett, hvilke instrumenter som spiller og hvor høyt, bass-lyd og synth-lyd.</li>
+    <li><b>Innstillinger:</b> Volum, mikrofon og skjerm.</li>
+    <li>Bandet prøver å spille videre når skjermen er av, men iPhone kan stoppe det. La «Hold skjermen på» stå på for å være sikker.</li>
+  </ul>
+  <p style="font-size:13px;opacity:.6;margin:16px 0 0">v. 0.001</p>
+</div>
+</section>
+<nav class="bar" aria-label="Meny"><button data-sh="stil" aria-pressed="false" aria-label="Spilling"><svg viewBox="0 0 24 24"><ellipse cx="6" cy="18" rx="2.8" ry="2.3" fill="currentColor"/><ellipse cx="17" cy="16" rx="2.8" ry="2.3" fill="currentColor"/><path d="M8.7 18V6l11-2.5V16"/></svg><span>Spilling</span></button><button data-sh="lyd" aria-pressed="false" aria-label="Lyd"><svg viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg><span>Lyd</span></button><button data-sh="inst" aria-pressed="false" aria-label="Innstillinger"><svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span>Innstillinger</span></button><button data-sh="hjelp" aria-pressed="false" aria-label="Hjelp"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.6v.6"/><circle cx="12" cy="17.3" r=".6" fill="currentColor"/></svg><span>Hjelp</span></button></nav>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const STY={
+  rock:{n:'Rock',K:'x.......x.x.....',S:'....x.......x...',H:'x.x.x.x.x.x.x.x.'},
+  pop:{n:'Pop',K:'x.....x.x.......',S:'....x.......x...',H:'xgxgxgxgxgxgxgxg'},
+  funk:{n:'Funk',K:'x.x....x..x.....',S:'....x..g.g..x..g',H:'xgxgxgxgxgxgxgxg'},
+  halv:{n:'Half-time',K:'x.........x.....',S:'........X.......',H:'x.x.x.x.x.x.x.x.'},
+  disco:{n:'Disco',K:'x...x...x...x...',S:'....x.......x...',H:'x...x...x...x...',O:'..x...x...x...x.'},
+  ballade:{n:'Ballad',K:'x.......x.....x.',S:'....x.......x...',H:'x...x...x...x...'},
+  country:{n:'Country',K:'x.......x.......',S:'....x.......x...',H:'..x...x...x...x.',T:'....x.......x...'},
+  train:{n:'March',K:'X...x...X...x...',S:'X.gxX.x.X.gxXgxg'},
+  folk:{n:'Folk',K:'x.....x...x.....',R:'....x.......x...',M:'xgxgxgxgxgxgxgxg'},
+  latin:{n:'Son',V:'..x.x...x..x..x.',N:'xgxgxg.gxgxgxg.g',D:'......X.......X.',M:'XxXxXxXxXxXxXxXx',nocym:true,half:true,fill:['N','D']},
+  edm:{n:'EDM',K:'X...X...X...X...',A:'....X.......X...',H:'xgxgxgxgxgxgxgxg',O:'..X...X...X...X.',kit:'elektro',pump:true,build:true},
+  elektronika:{n:'Electronica',K:'X.......x.x.....',A:'....X.......X..g',H:'xgxxxgxgxgxxxgxg',R:'......x......x..',kit:'elektro',sw:.08,nocym:true},
+  punk:{n:'Punk',K:'X...x...X...x...',S:'..X...X...X...X.',H:'X.x.X.x.X.x.X.x.'},
+  indie:{n:'Indie rock',K:'x.x...x...x...x.',S:'....X.......X...',H:'X.x.X.x.X.x.X.x.',T:'....x.......x...'},
+  bossa:{n:'Bossa nova',K:'x..xx..xx..xx..x',R:'x..x..x...x..x..',M:'XxxxXxxxXxxxXxxx',nocym:true,half:true,nofill:true},
+  salsa:{n:'Salsa',V:'..x.x...x..x..x.',P:'x.x.xx.xx.xx.x.x',Q:'g.X.g.x.g.X.g.x.',U:'.......x.......x',nocym:true,half:true,fill:['I','I']},
+  rap:{n:'Rap',K:'X.....x...X..x..',S:'....X.......X..g',H:'x.g.x.g.x.gxx.g.',O:'..............x.',sw:.16}
+};
+const LANES=[['K','Kick'],['S','Skarp'],['R','Kantslag'],['H','Hihat'],['T','Tamburin'],['M','Shaker']];
+const VEL={X:1,x:.8,g:.35};
+// Bass (BR root, BF fifth, BO octave) and synth (SP pad, SA arpeggio, SS stab) for each style: neutral parts
+// that follow the drums, the same as in Bassa and Synthic.
+const BANDSTY={
+  rock:{BR:'X.......X.x.....',BF:'',BO:'',bkit:'finger',blen:.95,SP:'X...............',SA:'',SS:'',skit:'flate',slen:1},
+  pop:{BR:'X.....x.X.......',BF:'',BO:'',bkit:'finger',blen:.95,SP:'X...............',SA:'x.x.x.x.x.x.x.x.',SS:'',skit:'flate',slen:1},
+  funk:{BR:'X.x....x..x.....',BF:'',BO:'',bkit:'finger',blen:.7,SP:'',SA:'xxxxxxxxxxxxxxxx',SS:'',skit:'pluck',slen:.8},
+  halv:{BR:'X.........x.....',BF:'',BO:'',bkit:'finger',blen:1,SP:'X...............',SA:'',SS:'',skit:'strykere',slen:1},
+  disco:{BR:'X...x...X...x...',BF:'',BO:'',bkit:'finger',blen:.8,SP:'X...............',SA:'x.x.x.x.x.x.x.x.',SS:'',skit:'strykere',slen:1},
+  ballade:{BR:'X.......x.....x.',BF:'',BO:'',bkit:'finger',blen:1,SP:'X...............',SA:'',SS:'',skit:'strykere',slen:1},
+  country:{BR:'X.......x.......',BF:'',BO:'',bkit:'kontra',blen:.9,SP:'X...............',SA:'',SS:'',skit:'orgel',slen:1},
+  train:{BR:'X...x...X...x...',BF:'',BO:'',bkit:'kontra',blen:.8,SP:'',SA:'x.x.x.x.x.x.x.x.',SS:'',skit:'pluck',slen:.8},
+  folk:{BR:'X.....x...x.....',BF:'',BO:'',bkit:'kontra',blen:.95,SP:'X...............',SA:'',SS:'',skit:'strykere',slen:1},
+  latin:{BR:'X.......X.......',BF:'',BO:'',bkit:'kontra',blen:.95,SP:'',SA:'x.x.x.x.x.x.x.x.',SS:'',skit:'pluck',slen:.8},
+  edm:{BR:'X...X...X...X...',BF:'',BO:'',bkit:'synth',blen:.8,SP:'X...............',SA:'xxxxxxxxxxxxxxxx',SS:'',skit:'pluck',slen:1},
+  elektronika:{BR:'X.......x.x.....',BF:'',BO:'',bkit:'synth',blen:.9,SP:'',SA:'xxxxxxxxxxxxxxxx',SS:'',skit:'pluck',slen:.8},
+  punk:{BR:'X.x.x.x.X.x.x.x.',BF:'',BO:'',bkit:'plekter',blen:.85,SP:'X...............',SA:'',SS:'',skit:'supersaw',slen:1},
+  indie:{BR:'X.x...x...x...x.',BF:'',BO:'',bkit:'plekter',blen:.9,SP:'X...............',SA:'x.x.x.x.x.x.x.x.',SS:'',skit:'flate',slen:1},
+  bossa:{BR:'X.......X.......',BF:'',BO:'',bkit:'kontra',blen:.95,SP:'X.......X.......',SA:'',SS:'',skit:'elpiano',slen:1},
+  salsa:{BR:'X.......X.......',BF:'',BO:'',bkit:'kontra',blen:.95,SP:'',SA:'x.x.x.x.x.x.x.x.',SS:'',skit:'pluck',slen:.8},
+  rap:{BR:'X.....x...X.....',BF:'',BO:'',bkit:'sub',blen:.95,SP:'X...............',SA:'',SS:'',skit:'flate',slen:1}
+};
+for(const k in BANDSTY)if(STY[k])Object.assign(STY[k],BANDSTY[k]);
+let style='rock',bpm=100,vol=.8,sens=.55;
+let ctx=null,master=null,nbuf=null,an=null,fbuf=null,prev=null,stream=null,detT=null;
+let playing=false,listening=false,step=0,nextT=0,bar=0,corr=0,beats=[],vis=[];
+let onsets=[],fh=[],lastOn=0,peak=0,level=0,haveTempo=false,pend=0,pendN=0,taps=[];
+let gFlash=0,bFlash=0,curCol=-1;
+
+let bus=null,kit='ekte';
+// iOS can leave the audio "interrupted" (after a call, another app, or a reload) and then resume()
+// never answers: wait at most 0.4 s so the buttons always work, and nudge it again shortly after
+async function resumeAudio(){if(!ctx)return;
+  try{await Promise.race([ctx.resume(),new Promise(r=>setTimeout(r,400))])}catch(e){}
+  if(ctx.state!=='running')setTimeout(()=>{try{ctx.resume()}catch(e){}},300)}
+// show unexpected errors on screen, so a stuck button tells us why
+// short message at the bottom of the screen, for things the user needs to know
+function toast(m){let t=document.getElementById('toast');if(!t){t=document.createElement('div');t.id='toast';t.setAttribute('role','status');document.body.appendChild(t)}
+  t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),6000)}
+window.addEventListener('error',e=>{try{toast('Noe gikk galt: '+(e.message||e))}catch(x){}});
+window.addEventListener('unhandledrejection',e=>{try{toast('Noe gikk galt: '+((e.reason&&e.reason.message)||e.reason))}catch(x){}});
+function initAudio(){
+  if(ctx) return;
+  ctx=new (window.AudioContext||window.webkitAudioContext)();
+  const sr=ctx.sampleRate;
+  nbuf=ctx.createBuffer(1,sr,sr);
+  const d=nbuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  // warm chain: bus -> lowpass -> soft tape-like saturation -> master -> gentle compressor
+  bus=ctx.createGain();
+  const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=11000;lp.Q.value=.5;
+  const sat=ctx.createWaveShaper(),cu=new Float32Array(1024);
+  for(let i=0;i<1024;i++){const x=i/511.5-1;cu[i]=Math.tanh(1.6*x)/Math.tanh(1.6)}sat.curve=cu;
+  master=ctx.createGain();master.gain.value=vol;
+  const comp=ctx.createDynamicsCompressor();comp.threshold.value=-16;comp.ratio.value=2.5;comp.attack.value=.015;comp.release.value=.2;comp.knee.value=12;
+  bus.connect(lp).connect(sat).connect(master);master.connect(comp).connect(ctx.destination);outComp=comp;
+  // Drive the scheduler from the audio engine, which keeps running when timers are throttled
+  const clk=ctx.createScriptProcessor(2048,1,1),z=ctx.createGain();z.gain.value=0;
+  if(ctx.createConstantSource){const cs=ctx.createConstantSource();cs.offset.value=0;cs.connect(clk);cs.start()}
+  clk.connect(z);z.connect(ctx.destination);clk.onaudioprocess=()=>tick();window._clk=clk;
+  // small wooden room
+  const len=Math.floor(sr*1.1),ir=ctx.createBuffer(2,len,sr);
+  for(let ch=0;ch<2;ch++){const b=ir.getChannelData(ch);let y=0;for(let i=0;i<len;i++){y+=((Math.random()*2-1)-y)*.35;b[i]=y*Math.exp(-i/(sr*.22))}}
+  const cv=ctx.createConvolver();cv.buffer=ir;const wet=ctx.createGain();wet.gain.value=.15;
+  bus.connect(cv);cv.connect(wet);wet.connect(master);
+  // reference: our own drums in the guitar band, to tell them apart from the guitar in the mic
+  const rh=ctx.createBiquadFilter();rh.type='highpass';rh.frequency.value=150;rh.Q.value=.7;
+  const rl=ctx.createBiquadFilter();rl.type='lowpass';rl.frequency.value=2500;rl.Q.value=.7;
+  refAn=ctx.createAnalyser();refAn.fftSize=4096;refAn.smoothingTimeConstant=0;refBuf=new Float32Array(refAn.frequencyBinCount);
+  master.connect(rh);rh.connect(rl);rl.connect(refAn);
+  kbus=ctx.createGain();
+  const ks=ctx.createWaveShaper(),kc=new Float32Array(1024);
+  for(let i=0;i<1024;i++){const x=i/511.5-1;kc[i]=Math.tanh(2.6*x)/Math.tanh(2.6)}ks.curve=kc;
+  const kl=ctx.createBiquadFilter();kl.type='lowpass';kl.frequency.value=3500;
+  kbus.connect(ks).connect(kl).connect(bus);
+  pumpBus=ctx.createGain();pumpBus.connect(bus);
+  bandAudio();
+  loadSamples();
+}
+let kbus=null,pumpBus=null,dst=null;
+// Analog kick: sine with fast pitch drop, long round body, soft beater click
+function akick(t,v){
+  const o=ctx.createOscillator(),g=ctx.createGain();
+  o.frequency.setValueAtTime(165,t);o.frequency.exponentialRampToValueAtTime(58,t+.06);o.frequency.exponentialRampToValueAtTime(46,t+.4);
+  g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v*.85,t+.002);g.gain.setTargetAtTime(v*.6,t+.004,.03);g.gain.setTargetAtTime(0,t+.07,.14);
+  o.connect(g).connect(kbus);o.start(t);o.stop(t+.9);
+  const c=ctx.createOscillator(),cg=ctx.createGain();c.type='triangle';c.frequency.value=900;
+  env(cg,t,v*.12,.008);c.connect(cg).connect(kbus);c.start(t);c.stop(t+.03);
+}
+function env(g,t,p,dec,a){a=a||.002;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(p,t+a);g.gain.exponentialRampToValueAtTime(.0005,t+a+dec)}
+function tone(t,v,f0,f1,sw,dec,type,a){const o=ctx.createOscillator(),g=ctx.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+sw);env(g,t,v,dec,a);o.connect(g).connect(dst||bus);o.start(t);o.stop(t+(a||.002)+dec+.05);return g}
+function nz(t,v,dec,f,q,type,a,lp){const s=ctx.createBufferSource();s.buffer=nbuf;const fl=ctx.createBiquadFilter();fl.type=type||'bandpass';fl.frequency.value=f;fl.Q.value=q||1;s.connect(fl);let last=fl;if(lp){const l=ctx.createBiquadFilter();l.type='lowpass';l.frequency.value=lp;fl.connect(l);last=l}const g=ctx.createGain();env(g,t,v,dec,a);last.connect(g).connect(dst||bus);s.start(t,Math.random()*.5);s.stop(t+(a||.002)+dec+.05);return g}
+const KITS={
+  akustisk:{n:'Akustisk',
+    K:(t,v)=>{tone(t,v*.9,95,52,.07,.38);tone(t,v*.22,180,80,.02,.05,'triangle');nz(t,v*.12,.012,1200,.7,'lowpass')},
+    S:(t,v)=>{tone(t,v*.33,200,175,.05,.09,'triangle');tone(t,v*.16,330,300,.03,.06,'triangle');nz(t,v*.42,.2,3200,.6,'bandpass',.002,8000)},
+    H:(t,v)=>nz(t,v*.13,.045,8500,1.2,'bandpass',.001,11000),
+    O:(t,v)=>nz(t,v*.12,.32,8000,1,'bandpass',.002,11000),
+    C:(t,v)=>nz(t,v*.16,1.6,6000,.6,'bandpass',.003,10000)},
+  kost:{n:'Kost',
+    K:(t,v)=>{tone(t,v*.75,85,50,.06,.32);nz(t,v*.06,.02,900,.7,'lowpass')},
+    S:(t,v)=>nz(t,v*.3,.28,2600,.5,'bandpass',.012,6000),
+    H:(t,v)=>nz(t,v*.09,.14,3800,.7,'bandpass',.04,6500),
+    O:(t,v)=>nz(t,v*.1,.3,3500,.6,'bandpass',.06,6000),
+    C:(t,v)=>nz(t,v*.1,1.2,5000,.6,'bandpass',.01,9000)},
+  cajon:{n:'Cajón',
+    K:(t,v)=>{tone(t,v*.95,110,62,.05,.28);nz(t,v*.1,.03,500,.8,'lowpass')},
+    S:(t,v)=>{tone(t,v*.2,240,200,.03,.05,'triangle');nz(t,v*.4,.14,2400,.8,'bandpass',.001,7000);nz(t,v*.14,.2,4500,1.5,'bandpass')},
+    H:(t,v)=>nz(t,v*.12,.06,5500,1.4,'bandpass',.012,9000),
+    O:(t,v)=>nz(t,v*.13,.16,5200,1.2,'bandpass',.02,9000),
+    C:(t,v)=>nz(t,v*.12,.5,5500,1,'bandpass',.03,9000)}
+};
+// Real drum samples: AVL Drumkits by Glen MacArthur (CC BY-SA)
+const SN=['kick','snare','stick','hat','ohat','crash','ride','tamb','shaker','tom','floor','conga','tumba','clave','bongoh','bongol','wood'];
+const BUF={};let smpState='';
+function loadSamples(){
+  if(smpState)return;smpState='laster';kitInfo();
+  Promise.all(SN.flatMap(n=>['2','4'].map(async l=>{try{
+    const r=await fetch('samples/'+n+'-'+l+'.mp3');if(!r.ok)throw 0;
+    const ab=await r.arrayBuffer();
+    BUF[n+l]=await new Promise((res,rej)=>ctx.decodeAudioData(ab,res,rej));
+  }catch(e){}}))).then(()=>{smpState=Object.keys(BUF).length?'ok':'feil';kitInfo()});
+}
+function sp(n,t,v,g0){
+  const b=BUF[n+(v>=.7?'4':'2')]||BUF[n+'4']||BUF[n+'2'];if(!b)return null;
+  const s=ctx.createBufferSource();s.buffer=b;s.playbackRate.value=.985+Math.random()*.03;
+  const g=ctx.createGain();g.gain.setValueAtTime(Math.min(1.2,g0*(.25+.75*v)),t);
+  s.connect(g).connect(dst||bus);s.start(t);return g;
+}
+const S2=(n,g,fb)=>(t,v)=>sp(n,t,v,g)||KITS.akustisk[fb](t,v);
+KITS.ekte={n:'Ekte trommer',K:S2('kick',.9,'K'),S:S2('snare',.7,'S'),R:S2('stick',.6,'R'),H:S2('hat',.5,'H'),O:S2('ohat',.4,'O'),T:S2('tamb',.35,'T'),M:S2('shaker',.4,'M'),C:S2('crash',.45,'C'),F1:S2('tom',.6,'F1'),F2:S2('floor',.65,'F2'),Q:S2('conga',.6,'Q'),U:S2('tumba',.7,'U'),V:S2('clave',.45,'V'),N:S2('bongoh',.55,'N'),D:S2('bongol',.6,'D'),P:S2('wood',.4,'P'),I:(t,v)=>KITS.akustisk.I(t,v)};
+KITS.myk={n:'Ekte, myk',K:S2('kick',.75,'K'),S:S2('stick',.6,'R'),R:S2('stick',.5,'R'),H:S2('shaker',.4,'M'),O:S2('tamb',.3,'T'),T:S2('tamb',.3,'T'),M:S2('shaker',.4,'M'),C:S2('ride',.35,'C'),F1:S2('tom',.45,'F1'),F2:S2('floor',.5,'F2'),Q:S2('conga',.5,'Q'),U:S2('tumba',.6,'U'),V:S2('clave',.38,'V'),N:S2('bongoh',.45,'N'),D:S2('bongol',.5,'D'),P:S2('wood',.32,'P'),I:(t,v)=>KITS.akustisk.I(t,v)};
+function clap(t,v){for(const d of [0,.011,.023])nz(t+d,v*.32,.012,1150,1.4);nz(t+.03,v*.42,.2,1250,1.1);if(curKit()==='elektro'){tone(t,v*.18,210,180,.03,.09,'triangle');nz(t+.03,v*.18,.35,2200,.7)}}
+KITS.elektro={n:'Elektro',
+  K:(t,v)=>{tone(t,v*1.05,190,48,.06,.55);tone(t,v*.45,55,48,.2,.6);nz(t,v*.22,.006,3500,.8,'highpass')},
+  S:(t,v)=>clap(t,v),A:(t,v)=>clap(t,v),
+  H:(t,v)=>nz(t,v*.17,.03,9200,1.4,'bandpass',.001,15000),
+  O:(t,v)=>nz(t,v*.17,.24,8600,1.1,'bandpass',.002,15000),
+  C:(t,v)=>nz(t,v*.2,1.3,7000,.7,'bandpass',.003,13000)};
+KITS.ekte.A=KITS.myk.A=(t,v)=>clap(t,v);
+for(const k of ['akustisk','kost','cajon','elektro']){const K=KITS[k];K.A=K.A||((t,v)=>clap(t,v));
+  K.R=K.R||((t,v)=>{tone(t,v*.35,1800,1700,.01,.025,'triangle');nz(t,v*.2,.03,2200,2)});
+  K.T=K.T||((t,v)=>nz(t,v*.12,.12,7000,2,'bandpass',.003,12000));
+  K.M=K.M||K.H;
+  K.F1=K.F1||((t,v)=>tone(t,v*.7,180,120,.1,.3));
+  K.F2=K.F2||((t,v)=>tone(t,v*.8,120,80,.1,.4));
+  K.Q=K.Q||((t,v)=>{tone(t,v*.55,360,320,.04,.22);nz(t,v*.12,.02,2500,1)});
+  K.U=K.U||((t,v)=>{tone(t,v*.6,230,200,.05,.3);nz(t,v*.1,.02,1800,1)});
+  K.V=K.V||((t,v)=>tone(t,v*.35,2500,2450,.01,.07));
+  K.N=K.N||((t,v)=>{tone(t,v*.5,520,470,.03,.15);nz(t,v*.12,.02,3000,1)});
+  K.D=K.D||((t,v)=>{tone(t,v*.55,380,340,.03,.2);nz(t,v*.1,.02,2500,1)});
+  K.P=K.P||((t,v)=>{tone(t,v*.3,1900,1800,.01,.04,'triangle');nz(t,v*.15,.025,3500,3)});
+  // timbales: bright, ringing metal-shell drum (no free recordings found, so synthesized)
+  K.I=K.I||((t,v)=>{tone(t,v*.45,640,580,.02,.32,'triangle');tone(t,v*.22,1310,1180,.02,.22);nz(t,v*.22,.1,3800,1.2)});
+}
+KITS.akustisk.hide=true;
+function kitInfo(){const e=$('kitinfo');if(!e)return;
+  e.textContent=KITS[kit].hide||kit==='kost'||kit==='cajon'||kit==='elektro'?'Dette settet lages av appen selv, uten opptak.':smpState==='laster'?'Laster trommelyder …':smpState==='feil'?'Fikk ikke lastet trommeopptakene. Appen lager lyden selv i stedet.':'Trommeopptak: AVL Drumkits av Glen MacArthur (CC BY-SA). Congas, bongos, claves og cáscara: VCSL (CC0).'}
+const j=v=>v*(.88+Math.random()*.2);
+const curKit=()=>STY[style].kit||kit;
+const lane=(k,t,v)=>KITS[curKit()][k](t,j(v));
+let openG=null;
+function kick(t,v){const w=j(v),d0=dst;dst=null;
+  if(STY[style].pump&&pumpBus){const g=pumpBus.gain,r=60/bpm*.5;g.cancelScheduledValues(t);g.setValueAtTime(.28,t+.005);g.linearRampToValueAtTime(1,t+r)}
+  if(curKit()==='elektro'){KITS.elektro.K(t,w);dst=d0;return}const a=+$('ana').value;if(a<.98)KITS[kit].K(t,w*(1-a*.7));if(a>.02)akick(t,w*a);dst=d0}
+function snare(t,v){KITS[curKit()].S(t,j(v))}
+function hat(t,v){if(openG){try{openG.gain.cancelScheduledValues(t);openG.gain.setTargetAtTime(0,t,.015)}catch(e){}openG=null}KITS[curKit()].H(t,j(v))}
+function ohat(t,v){openG=KITS[curKit()].O(t,j(v))}
+function crash(t,v){KITS[curKit()].C(t,j(v))}
+
+// ===================== theBand: bass and synth =====================
+// Each instrument has its own path to the speakers, so it can be switched off and made louder or softer.
+// The bass is dry and in the middle; the synth gets a slow stereo chorus and a bigger room behind the guitar.
+let bbus=null,sbus=null;
+const ON={d:true,b:true,s:true},IVOL={d:.8,b:.8,s:.6};
+try{Object.assign(ON,JSON.parse(localStorage.getItem('theband-on')||'{}'));Object.assign(IVOL,JSON.parse(localStorage.getItem('theband-ivol')||'{}'))}catch(e){}
+function bandAudio(){
+  bus.gain.value=IVOL.d;
+  bbus=ctx.createGain();bbus.gain.value=IVOL.b;const bl=ctx.createBiquadFilter();bl.type='lowpass';bl.frequency.value=2600;bl.Q.value=.5;bbus.connect(bl);bl.connect(master);
+  sbus=ctx.createGain();sbus.gain.value=IVOL.s;const sl=ctx.createBiquadFilter();sl.type='lowpass';sl.frequency.value=4200;sl.Q.value=.5;sbus.connect(sl);sl.connect(master);
+  if(ctx.createStereoPanner)for(const [dl,pn,f] of [[.011,-.75,.31],[.017,.75,.43]]){const d=ctx.createDelay(.05);d.delayTime.value=dl;
+    const l=ctx.createOscillator(),lg=ctx.createGain();l.frequency.value=f;lg.gain.value=.003;l.connect(lg);lg.connect(d.delayTime);l.start();
+    const p=ctx.createStereoPanner();p.pan.value=pn;const cg=ctx.createGain();cg.gain.value=.45;sbus.connect(d);d.connect(p);p.connect(cg);cg.connect(sl)}
+  const sr=ctx.sampleRate,len=Math.floor(sr*1.8),ir=ctx.createBuffer(2,len,sr);
+  for(let ch=0;ch<2;ch++){const b=ir.getChannelData(ch);let y=0;for(let i=0;i<len;i++){y+=((Math.random()*2-1)-y)*.4;b[i]=y*Math.exp(-i/(sr*.45))}}
+  const cv=ctx.createConvolver();cv.buffer=ir;const wet=ctx.createGain();wet.gain.value=.22;sl.connect(cv);cv.connect(wet);wet.connect(master);
+}
+function setIVol(){if(!ctx)return;bus.gain.setTargetAtTime(IVOL.d,ctx.currentTime,.03);bbus.gain.setTargetAtTime(IVOL.b,ctx.currentTime,.03);sbus.gain.setTargetAtTime(IVOL.s,ctx.currentTime,.03)}
+// (mtof comes with the bass code below)
+// ---- bass sounds: recorded finger, pick and double bass (Musyng Kite, CC BY-SA 3.0), or made here
+const BKITS={auto:{n:'Etter stil'},finger:{n:'Fingerbass',smp:'f'},plekter:{n:'Plekterbass',smp:'p'},kontra:{n:'Kontrabass',smp:'k'},synth:{n:'Synthbass'},sub:{n:'808-sub'}};
+let bkit='auto',skit='auto';try{const v=localStorage.getItem('theband-bkit');if(BKITS[v])bkit=v}catch(e){}
+const bCurKit=()=>bkit==='auto'?(STY[style].bkit||'finger'):bkit;
+function bkitInfo(){}
+// Recorded bass (one note every third semitone, E1 to E4), loaded when a bass is first needed
+const BBUF={},BSMP={};
+function bLoad(pre){if(!pre||BSMP[pre]||!ctx)return;BSMP[pre]='laster';
+  const ms=[];for(let m=28;m<=64;m+=3)ms.push(m);let bad=0;
+  Promise.all(ms.map(async m=>{try{const r=await fetch('samples/'+pre+'-'+m+'.mp3');const ab=await r.arrayBuffer();
+    BBUF[pre+m]=await new Promise((res,rej)=>ctx.decodeAudioData(ab,res,rej))}catch(e){bad++}}))
+    .then(()=>{BSMP[pre]=bad>6?'feil':'ok';bkitInfo()})}
+function bSample(pre,t,m,v,dur,ghost,from){
+  const m0=Math.max(28,Math.min(64,28+3*Math.round((m-28)/3))),b=BBUF[pre+m0];if(!b)return false;
+  const s=ctx.createBufferSource(),lp=ctx.createBiquadFilter(),g=ctx.createGain();s.buffer=b;
+  const r=Math.pow(2,(m-m0)/12);
+  if(from){const r0=from/mtof(m0);s.playbackRate.setValueAtTime(r0,t);s.playbackRate.exponentialRampToValueAtTime(r,t+.08)}else s.playbackRate.value=r;
+  lp.type='lowpass';lp.frequency.value=ghost?450:900+4500*v;lp.Q.value=.4;
+  if(ghost)dur=.07;const pk=(ghost?.35:.25+.75*v)*1.6,end=t+Math.min(dur,b.duration-.05);
+  g.gain.setValueAtTime(pk,t);g.gain.setTargetAtTime(0,end,ghost?.015:.05);
+  s.connect(lp);lp.connect(g);g.connect(dst||bus);s.start(t);s.stop(end+.4);return true}
+const mtof=m=>440*Math.pow(2,(m-69)/12);
+// one bass note: m = MIDI note, v = strength, dur = seconds, ghost = short muted note, from = glide start (Hz)
+function bvoice0(t,m,v,dur,ghost,from){
+  {const pre=BKITS[bCurKit()].smp;if(pre){bLoad(pre);if(bSample(pre,t,m,v,dur,ghost,from))return}}
+  const K=bCurKit(),f=mtof(m),lp=ctx.createBiquadFilter(),g=ctx.createGain();lp.type='lowpass';
+  lp.connect(g);g.connect(dst||bus);
+  if(ghost)dur=.06;const end=t+dur;
+  const osc=(type,mul,gain,det)=>{const o=ctx.createOscillator();o.type=type;
+    if(from){o.frequency.setValueAtTime(from*mul,t);o.frequency.exponentialRampToValueAtTime(f*mul,t+.08)}else o.frequency.setValueAtTime(f*mul,t);
+    if(det)o.detune.value=det;const a=ctx.createGain();a.gain.value=gain;o.connect(a);a.connect(lp);o.start(t);o.stop(end+.6);return o};
+  const pk=v*(ghost?.3:.5);g.gain.setValueAtTime(0,t);
+  if(K==='finger'){osc('sawtooth',1,.45);osc('triangle',1,.7);osc('sine',1,.6);lp.Q.value=.8;
+    lp.frequency.setValueAtTime(ghost?320:380+1400*v,t);lp.frequency.setTargetAtTime(ghost?220:230+380*v,t+.01,.12);
+    g.gain.linearRampToValueAtTime(pk,t+.006);g.gain.setTargetAtTime(pk*.62,t+.03,.3)}
+  else if(K==='plekter'){osc('sawtooth',1,.7);osc('square',1,.2);osc('sine',1,.5);lp.Q.value=1.3;
+    lp.frequency.setValueAtTime(ghost?600:900+2600*v,t);lp.frequency.setTargetAtTime(ghost?300:520+320*v,t+.005,.08);
+    g.gain.linearRampToValueAtTime(pk*1.05,t+.003);g.gain.setTargetAtTime(pk*.55,t+.02,.25);
+    if(!ghost)nz(t,v*.07,.012,2800,1.2,'highpass')}
+  else if(K==='kontra'){osc('triangle',1,.8);osc('sine',1,.9);lp.Q.value=.5;lp.frequency.setValueAtTime(ghost?380:520+260*v,t);
+    g.gain.linearRampToValueAtTime(pk*1.1,t+.012);g.gain.setTargetAtTime(0,t+.03,ghost?.03:.38);
+    tone(t,v*.12,f*3,f*1.5,.02,.05,'triangle')}
+  else if(K==='synth'){osc('sawtooth',1,.45,-9);osc('sawtooth',1,.45,9);osc('square',.5,.35);lp.Q.value=6;
+    lp.frequency.setValueAtTime(ghost?500:500+3200*v,t);lp.frequency.setTargetAtTime(260,t+.005,.09);
+    g.gain.linearRampToValueAtTime(pk*.8,t+.004);g.gain.setTargetAtTime(pk*.7,t+.02,.2)}
+  else{ // 808 sub: sine that drops into pitch, long round tail
+    const o=ctx.createOscillator();o.type='sine';o.frequency.setValueAtTime((from||f)*1.8,t);o.frequency.exponentialRampToValueAtTime(f,t+.045);
+    o.connect(lp);o.start(t);o.stop(end+.8);lp.frequency.value=900;lp.Q.value=.3;
+    g.gain.linearRampToValueAtTime(pk*1.5,t+.005);g.gain.setTargetAtTime(0,t+.05,Math.max(.18,dur*.45))}
+  g.gain.setTargetAtTime(0,end,ghost?.012:.04);
+}
+
+function bvoice(t,m,v,dur,ghost,from){const d0=dst;dst=bbus;try{bvoice0(t,m,v,dur,ghost,from)}finally{dst=d0}}
+// ---- synth sounds, all made here
+const SKITS={auto:{n:'Etter stil'},flate:{n:'Flate'},strykere:{n:'Strykere'},orgel:{n:'Orgel'},elpiano:{n:'Elpiano'},pluck:{n:'Pluck'},supersaw:{n:'Supersaw'}};
+try{const v=localStorage.getItem('theband-skit');if(SKITS[v])skit=v}catch(e){}
+const sCurKit=()=>skit==='auto'?(STY[style].skit||'flate'):skit;
+// one synth note: m = MIDI note, v = strength, dur = seconds; returns its gain so a held pad can be let go early
+function svoice0(t,m,v,dur,K){
+  K=K||sCurKit();const f=mtof(m),lp=ctx.createBiquadFilter(),g=ctx.createGain();lp.type='lowpass';lp.connect(g);g.connect(dst||bus);
+  const end=t+dur,os=[];
+  const osc=(type,mul,gain,det)=>{const o=ctx.createOscillator();o.type=type;o.frequency.value=f*mul;if(det)o.detune.value=det;const a=ctx.createGain();a.gain.value=gain;o.connect(a);a.connect(lp);o.start(t);o.stop(end+2.5);os.push(o);return o};
+  const pk=v*.11;g.gain.setValueAtTime(0,t);let rel=.3;
+  if(K==='flate'){osc('sawtooth',1,.5,-11);osc('sawtooth',1,.5,11);osc('triangle',.5,.6);lp.Q.value=.6;lp.frequency.value=1100;
+    g.gain.linearRampToValueAtTime(pk,t+.35);rel=.7}
+  else if(K==='strykere'){osc('sawtooth',1,.4,-14);osc('sawtooth',1,.4,0);osc('sawtooth',1,.4,14);lp.Q.value=.4;lp.frequency.value=2200;
+    const l=ctx.createOscillator(),lg=ctx.createGain();l.frequency.value=5.2;lg.gain.value=6;l.connect(lg);os.forEach(o=>lg.connect(o.detune));l.start(t);l.stop(end+2.5);
+    g.gain.linearRampToValueAtTime(pk*1.2,t+.28);rel=.6}
+  else if(K==='orgel'){osc('sine',1,.7);osc('sine',2,.5);osc('sine',3,.3);osc('sine',4,.18);lp.frequency.value=6000;
+    const l=ctx.createOscillator(),lg=ctx.createGain();l.frequency.value=6.3;lg.gain.value=pk*.18;l.connect(lg);lg.connect(g.gain);l.start(t);l.stop(end+1);
+    g.gain.linearRampToValueAtTime(pk*.85,t+.012);rel=.07}
+  else if(K==='elpiano'){const c=osc('sine',1,.9),md=ctx.createOscillator(),mg=ctx.createGain();md.frequency.value=f;md.connect(mg);mg.connect(c.frequency);
+    mg.gain.setValueAtTime(f*2.2,t);mg.gain.setTargetAtTime(f*.25,t,.25);md.start(t);md.stop(end+2.5);osc('sine',2,.12);lp.frequency.value=5000;
+    g.gain.linearRampToValueAtTime(pk*1.3,t+.004);g.gain.setTargetAtTime(pk*.35,t+.01,.7);rel=.25}
+  else if(K==='pluck'){osc('sawtooth',1,.6);osc('square',1,.25,7);lp.Q.value=4;lp.frequency.setValueAtTime(5200,t);lp.frequency.setTargetAtTime(420,t,.09);
+    g.gain.linearRampToValueAtTime(pk*2,t+.003);g.gain.setTargetAtTime(0,t+.01,.22);rel=.1}
+  else{ // supersaw: seven detuned saws, bright and wide
+    for(const d of [-28,-18,-8,0,8,18,28])osc('sawtooth',1,.2,d);lp.Q.value=.5;lp.frequency.value=6500;
+    g.gain.linearRampToValueAtTime(pk*1.6,t+.006);rel=.18}
+  g.gain.setTargetAtTime(0,end,rel/3);
+  return g;
+}
+
+function svoice(t,m,v,dur,K){const d0=dst;dst=sbus;try{return svoice0(t,m,v,dur,K)}finally{dst=d0}}
+
+// ---- the chord: from the round learned from your guitar, the key, or the chord heard right now
+const NOTE=['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','H'];
+let root=4,rootQ='',startRoot=4,rootChanged=false;
+try{const v=localStorage.getItem('theband-root');if(v!==null&&+v>=0&&+v<12)root=startRoot=+v}catch(e){}
+const bMidi=()=>28+((root-4+12)%12)+($('high').checked?12:0); // the bass: E1 up to E♭2, or an octave up
+const sRoot=()=>{const b=48+root;return b>54?b-12:b}; // the synth chord's root, G2 up to F♯3
+// ===== How the notes are found =====
+// 'laer': learn the chord round over 4 or 8 bars, then play it in a loop, knowing which chord comes next
+// 'toneart': stay in one key (found from the guitar, or chosen), so no note is ever wrong
+// 'folg': follow the chords live, as before
+let hmode='laer',roundBars=4,learn=null,prog=null,progL0=0,pendLearn=false,slotStart={};
+try{const m=localStorage.getItem('theband-hmode');if(['laer','toneart','folg'].includes(m))hmode=m;const r=+localStorage.getItem('theband-round');if(r===4||r===8)roundBars=r}catch(e){}
+const curMode=()=>hmode==='laer'&&!prog&&!learn?'toneart':hmode; // a round that isn't learned yet: stay in the key
+// one chord per half bar (two beats): learn sums the notes heard in each, then picks a chord for each
+function startLearn(s0){const n=roundBars*2;learn={s0,n,ch:Array.from({length:n},()=>new Float32Array(12)),w:new Float32Array(n)};prog=null;
+  toast('Lærer runden: spill akkordene dine i '+roundBars+' takter. Trommene holder takten så lenge.')}
+function slotOf(t){let s=-1e9;for(const k in slotStart)if(slotStart[k]<=t&&+k>s)s=+k;return s}
+function learnFrame(t,fr,tot){if(!learn)return;const s=slotOf(t)-learn.s0;if(s<0||s>=learn.n)return;
+  const w=Math.log10(1+tot*1e6);for(let p=0;p<12;p++)learn.ch[s][p]+=fr[p]/tot*w;learn.w[s]+=w}
+function chordOf(c){let best=-1,br=0,bq='';
+  for(let r=0;r<12;r++){const f=i=>c[(r+i)%12];
+    const maj=f(0)*1.25+f(4)+f(7)*.8-f(3)*.6-f(1)*.4-f(11)*.3,min=f(0)*1.25+f(3)+f(7)*.8-f(4)*.6-f(1)*.4-f(11)*.3;
+    if(maj>best){best=maj;br=r;bq=''}if(min>best){best=min;br=r;bq='m'}}
+  return [br,bq,best]}
+function finishLearn(){const L=learn;learn=null;const out=[];
+  for(let s=0;s<L.n;s++){if(L.w[s]<1.5){out.push(null);continue}const [r,q,sc]=chordOf(L.ch[s].map(x=>x/L.w[s]));out.push(sc>.22?[r,q]:null)}
+  if(!out.some(Boolean)){prog=null;toast('Hørte ingen akkorder. Bandet spiller i tonearten i stedet. Trykk «Lær runden på nytt» under Spilling for å prøve igjen.');return}
+  // a half bar with too little sound keeps the chord before it (the first one heard, at the start)
+  let last=out.find(Boolean);for(let s=0;s<L.n;s++){if(out[s])last=out[s];else out[s]=last}
+  prog=out;progL0=L.s0;
+  const names=[];let pr='';for(const [r,q] of prog){const nm=NOTE[r]+q;if(nm!==pr)names.push(nm);pr=nm}
+  toast('Runden er lært: '+names.join(' – ')+'. Spill fritt oppå!')}
+// Key: notes heard over the last ~15 s, compared with the usual weight of each note in major and minor keys
+const KMAJ=[6.35,2.23,3.48,2.33,4.38,4.09,2.52,5.19,2.39,3.66,2.29,2.88],KMIN=[6.33,2.68,3.52,5.38,2.6,3.53,2.54,4.75,3.98,2.69,3.34,3.17];
+const KCH=new Float32Array(12);let keyN=0,keyRoot=4,keyQ='',keyFound=false,keyCand=-1,keyCandN=0;
+function keyFrame(fr,tot){for(let p=0;p<12;p++)KCH[p]=KCH[p]*.995+fr[p]/tot;
+  if(++keyN%15||keyN<60)return; // about once a second, after about 4 s of guitar
+  let best=-2,br=0,bq='';const mc=KCH.reduce((a,b)=>a+b,0)/12;
+  for(const [Pf,q] of [[KMAJ,''],[KMIN,'m']]){const mp=Pf.reduce((a,b)=>a+b,0)/12;
+    for(let r=0;r<12;r++){let sxy=0,sxx=0,syy=0;for(let i=0;i<12;i++){const x=KCH[(r+i)%12]-mc,y=Pf[i]-mp;sxy+=x*y;sxx+=x*x;syy+=y*y}
+      const c=sxy/Math.sqrt(sxx*syy+1e-12);if(c>best){best=c;br=r;bq=q}}}
+  if(keyFound&&br===keyRoot&&bq===keyQ){keyCandN=0;return}
+  const id=br*2+(bq?1:0);if(id===keyCand)keyCandN++;else{keyCand=id;keyCandN=1}
+  // a new key only when it has won four times in a row, so a single odd chord doesn't move it
+  if(!keyFound||keyCandN>=4){keyRoot=br;keyQ=bq;keyFound=true;keyCandN=0;
+    if(curMode()==='toneart'&&$('autokey').checked)toast('Toneart: '+NOTE[br]+(bq?' moll':' dur'))}}
+const keyAuto=()=>$('autokey').checked&&keyFound;
+const startQ=()=>($('minor').checked?'m':'');
+// The chord for this step: from the learned round (and which one comes next), or the key.
+// Returns where this half bar starts and ends (in steps of the current 16) and the next chord, when the round is learned.
+function harmonyAt(i,P){
+  const spb=P.half?2:4,bpc=P.half?8:4,ab=bar*bpc+Math.floor(i/spb),slot=Math.floor(ab/2),m=curMode();
+  if(m==='laer'&&prog){const n=prog.length,k=((slot-progL0)%n+n)%n,c=prog[k];
+    if(root!==c[0]){root=c[0];rootChanged=true}rootQ=c[1];
+    const s0=(slot*2-bar*bpc)*spb;return {nx:prog[(k+1)%n],s0,e:s0+2*spb}}
+  if(m==='toneart'){const r=keyAuto()?keyRoot:startRoot;if(root!==r){root=r;rootChanged=true}rootQ=keyAuto()?keyQ:startQ()}
+  return null}
+const chordNotes=()=>{const r=sRoot();if(curMode()==='toneart')return [r+12,r+14,r+19,r+24]; // key: root, 9th, 5th, octave, no third
+  const th=rootQ==='m'?3:4;return [r+12,r+12+th,r+19,r+24]};
+// live chord (Følg meg), also shown while a round is being learned
+const CH=new Float32Array(12);let candR=-1,candN=0;
+function chordGuess(){return chordOf(CH)}
+function chooseRoot(){
+  if(!listening||(hmode!=='folg'&&!learn)||!ctx||ctx.currentTime-lastGuitar>.9)return;
+  const [r,q,sc]=chordGuess();if(sc<.3)return;
+  if(r===candR)candN++;else{candR=r;candN=1}
+  if(r===root){rootQ=q;return}
+  if(candN>=3){root=r;rootQ=q;rootChanged=true}
+}
+
+// ---- playing bass and synth, step by step with the drums
+const BL=['BR','BF','BO'],BIV={BR:0,BF:7,BO:12},SL=['SP','SA','SS'];
+function stepsIn(str,i){for(let d=1;d<=16;d++)if(VEL[(str||'')[(i+d)%16]])return d;return 16}
+function bStepsTo(P,i){for(let d=1;d<=16;d++){const q=(i+d)%16;for(const k of BL)if(!muted[k]&&VEL[(P[k]||'')[q]])return d}return 16}
+let held=[],arpI=0,heldRoot='';
+function letGo(t){for(const g of held){try{g.gain.cancelScheduledValues(t);g.gain.setTargetAtTime(0,t,.12)}catch(e){}}held=[]}
+function arpNote(){const n=chordNotes(),dir=document.querySelector('#arpdir [aria-pressed=true]'),mode=dir?dir.dataset.a:'opp';
+  if(mode==='tilfeldig')return n[Math.floor(Math.random()*n.length)];
+  const seq=mode==='ned'?[...n].reverse():mode==='oppned'?n.concat(n.slice(1,-1).reverse()):n;return seq[(arpI++)%seq.length]}
+function synthHit(k,t,v,dur){const K=sCurKit();
+  if(k==='SP'){letGo(t);held=chordNotes().map((m,x)=>svoice(t,m-(x===3?12:0),j(v)*.75,dur,K));heldRoot=root+rootQ}
+  else if(k==='SS')chordNotes().forEach(m=>svoice(t,m,j(v)*.8,dur,K));
+  else svoice(t,arpNote()+12,j(v)*1.05,dur,K==='flate'||K==='strykere'?'pluck':K);
+  if(!ON.d)wev(k==='SP'?1:2,t,v*.7)}
+function bandPlay(i,t){
+  const P=STY[style],sp=60/bpm/(P.half?2:4);
+  if(i===0)arpI=0;
+  harmonyAt(i,P);
+  if(learn){if(held.length)letGo(t);return} // learning the round: bass and synth listen, the drums keep time
+  if($('fill').checked&&!P.nofill&&bar%8===7&&i>=12)return; // bass and synth rest while the drums play their break
+  if(ON.b){const ns=BL.filter(k=>!muted[k]&&VEL[(P[k]||'')[i]]);
+    if(ns.length){const dur=Math.min(8*60/bpm,bStepsTo(P,i)*sp*(P.blen||.9)),soft=ns.length>1?.75:1;
+      for(const k of ns){const c=P[k][i];bvoice(t,bMidi()+BIV[k],j(VEL[c]*soft),dur,c==='g',0);if(!ON.d)wev(0,t,VEL[c]*.8)}}}
+  if(ON.s){
+    if(held.length&&heldRoot!==root+rootQ&&!muted.SP&&/[Xx]/.test(P.SP||'')){const d=stepsIn(P.SP,i)*sp*(P.slen||1);synthHit('SP',t,.7,Math.min(8*60/bpm,d))}
+    for(const k of SL){if(muted[k])continue;const c=(P[k]||'')[i];if(!VEL[c])continue;
+      const d=Math.min(8*60/bpm,(k==='SP'?stepsIn(P[k],i):k==='SA'?1:Math.min(2,stepsIn(P[k],i)))*sp*(P.slen||1));synthHit(k,t,VEL[c],d)}}
+}
+// the closing bar: the bass on 1 and 3, the synth holds a chord; then a long root and a last chord
+function bandOutro(i,t){const P=STY[style],sp=60/bpm/(P.half?2:4);if(learn)return;
+  if(ON.b&&!muted.BR&&(i===0||i===8))bvoice(t,bMidi(),j(i?.7:.9),sp*7,false,0);
+  if(ON.s&&i===0&&!muted.SP)synthHit('SP',t,.7,sp*14)}
+function bandEnd(t){if(learn)return;letGo(t);
+  if(ON.b)bvoice(t,bMidi(),1,2.2*60/bpm,false,0);
+  if(ON.s){const K=sCurKit();chordNotes().forEach(m=>svoice(t,m,.85,2.5*60/bpm,K))}}
+
+const at=(s,i)=>VEL[(s||'')[i]]||0;
+// Beat rings: one organic outline per instrument (kick, snare, hats) that swells and
+// ripples on each hit and settles back into a plain circle when nothing plays
+const WR=[{r:.34,w:3,c:'#ff8a2b',d:.26,a:.22},{r:.25,w:2.2,c:'#f4ece4',d:.18,a:.26},{r:.16,w:1.6,c:'rgba(244,236,228,.55)',d:.1,a:.3}];
+const wq=[];for(const R of WR){R.e=0;R.p=[Math.random()*6,Math.random()*6,Math.random()*6]}
+function wev(k,t,v){wq.push([k,t,v]);if(wq.length>96)wq.shift()}
+let wlast=0,focusOn=false;
+// Focus view: tap the rings to open a big, simple view; tap again to go back.
+// The big rings grow out of the small ones (FLIP animation) and shrink back into them.
+function flip(open){
+  const f=$('focus'),big=$('bigwave'),sm=$('wave');
+  const a=sm.getBoundingClientRect();
+  if(open){f.classList.toggle('mic',listening);big.style.transition='';big.style.opacity='1';document.documentElement.classList.add('noscroll');$('fstyle').textContent=STY[style].n;focusOn=true;f.classList.add('vis','on');f.setAttribute('aria-hidden','false');renderRings(big,big.clientWidth||300)}
+  else{f.classList.remove('on');f.setAttribute('aria-hidden','true')}
+  const b=big.getBoundingClientRect(),sc=a.width/b.width,tx=a.left-b.left,ty=a.top-b.top;
+  const from=`translate(${tx}px,${ty}px) scale(${sc})`;
+  // make the rings come alive while they travel
+  if(open)for(const R of WR){R.e=Math.max(R.e,.8);R.p=R.p.map(x=>x+2+Math.random()*3)}
+  sm.style.transition='opacity .15s';sm.style.opacity='0';
+  if(big._an)big._an.cancel();
+  if(open){
+    // glide down from the small rings and settle smoothly
+    const off=b.width*(1-1.07)/2,pop=`translate(${off}px,${off}px) scale(1.07)`;
+    // arrives already swelling (scale peaks as it lands), then settles to its size
+    big._an=big.animate([
+      {transform:from,easing:'cubic-bezier(.3,.8,.4,1)'},
+      {transform:pop,offset:.5,easing:'cubic-bezier(.35,0,.25,1)'},
+      {transform:'none'}],{duration:560});
+  }else{
+    // glide back up into place
+    const at=f2=>{const o=b.width*sc*(1-f2)/2;return `translate(${tx+o}px,${ty+o}px) scale(${sc*f2})`};
+    const under=at(.88),over=at(1.025);
+    big.style.opacity='1';big.style.transition='';
+    big._an=big.animate([
+      {transform:'none',easing:'cubic-bezier(.65,0,.35,1)'},
+      {transform:under,offset:.62,easing:'cubic-bezier(.3,0,.3,1)'},
+      {transform:over,offset:.84,easing:'cubic-bezier(.4,0,.3,1)'},
+      {transform:from}],{duration:560,fill:'forwards'});
+    for(const R of WR)R.e=Math.min(R.e,.25); // calm rings while landing, so they don't swell
+    big._an.onfinish=()=>{
+      sm.style.transition='opacity .2s';sm.style.opacity='1';big.style.transition='opacity .2s';big.style.opacity='0';
+      setTimeout(()=>{if(f.classList.contains('on'))return;focusOn=false;f.classList.remove('vis');document.documentElement.classList.remove('noscroll');
+        if(big._an){big._an.cancel();big._an=null}big.style.transition='';big.style.opacity='1'},320)};
+  }
+}
+
+// Guitar ring: an organic outline that moves with the mic signal and fades from white
+// to orange while the guitar is heard
+const GR={e:0,lv:0,amt:0,p:[1,2,3],last:0,flash:0};
+// Fast guitar view, read straight from the mic analyser every frame (no tonal check, no waiting):
+// level vs. the noise/drum-leak floor, auto-scaled to the recent peak, one bar per string.
+function fastGtr(dt){
+  if(!listening||!gan){for(let j=0;j<6;j++)GBt[j]=0;vLv=0;return}
+  if(!fbuf2||fbuf2.length!==gan.frequencyBinCount)fbuf2=new Float32Array(gan.frequencyBinCount);
+  gan.getFloatFrequencyData(fbuf2);
+  const bw=ctx.sampleRate/gan.fftSize,a=Math.round(180/bw),z=Math.round(1500/bw);
+  let E=0;for(let i=a;i<z;i++)E+=Math.pow(10,fbuf2[i]/10);
+  // hold for a moment after the sound dips under the floor, so the bars don't flicker on and off
+  if(E>Math.min(gFloor,1e9)*1.5&&E>1e-9)hHold=.18;else hHold-=dt;
+  const heard=hHold>0;
+  const edb=10*Math.log10(E/(z-a)+1e-20);
+  vPk=heard?Math.max(edb,vPk-2.5*dt):Math.max(-95,vPk-2.5*dt);
+  const lv=heard?Math.pow(Math.max(0,Math.min(1,(edb-(vPk+6-30))/30)),1.2):0;
+  vLv+=(lv-vLv)*Math.min(1,dt*(lv>vLv?20:5));
+  const bp=(lo,hi)=>{const b0=Math.max(1,Math.round(lo/bw)),b1=Math.max(b0+1,Math.round(hi/bw));let e=0;for(let i=b0;i<b1;i++)e+=Math.pow(10,fbuf2[i]/10);return e/(b1-b0)};
+  // smooth each string's band level over time (fast up, slower down) to take out frame-to-frame jitter
+  const k1=Math.min(1,dt*22),k2=Math.min(1,dt*6);
+  const db=STR.map((f,j)=>{const d=10*Math.log10(bp(f*.84,f*1.19)+.5*bp(2*f*.84,2*f*1.19)+1e-14);GBd[j]+=(d-GBd[j])*(d>GBd[j]?k1:k2);return GBd[j]}),mx=Math.max(...db);
+  for(let j=0;j<6;j++){const rel=Math.max(0,Math.min(1,(db[j]-(mx-24))/24));GBt[j]=heard?Math.min(1,vLv*(.12+.88*rel)):0}
+}
+function drawGtr(nowp){
+  const now=nowp/1000,dt=Math.min(.1,now-(GR.last||now));GR.last=now;
+  const lv=listening?gLv:0;
+  GR.lv+=(lv-GR.lv)*Math.min(1,dt*18);
+  if(gFlash!==GR.flash){GR.flash=gFlash;GR.e=1;GR.p=GR.p.map(x=>x+1+Math.random()*2)}
+  GR.e*=Math.exp(-dt/.18);
+  const heard=listening&&(guitarOn||nowp-gFlash<250);
+  GR.amt+=((heard?1:0)-GR.amt)*Math.min(1,dt*(heard?8:2.5));
+  GR.p=GR.p.map((x,j)=>x+dt*(1.2+j*.8)*(.3+GR.lv));
+  fastGtr(dt);
+  // instant attack (bars jump with the strum), smooth release
+  for(let j=0;j<6;j++){const t=listening?GBt[j]:0;GBs[j]+=(t-GBs[j])*Math.min(1,dt*(t>GBs[j]?30:5))}
+  $('gwave').parentNode.classList.toggle('nomic',!listening);
+  renderGtr($('gwave'),52);
+  if(focusOn){$('focus').classList.toggle('mic',listening);if(listening){const c=$('bgwave');renderGtr(c,c.clientWidth||100)}}
+}
+function renderGtr(cv,S){
+  if(!cv)return;const dpr=window.devicePixelRatio||1,px=Math.round(S*dpr);
+  if(cv.width!==px){cv.width=cv.height=px}
+  const g=cv.getContext('2d'),k=S/52;g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,S,S);
+  const a=GR.amt,c=[244+(255-244)*a,236+(138-236)*a,228+(43-228)*a].map(Math.round);
+  g.strokeStyle='rgb('+c.join(',')+')';g.lineCap='round';g.lineWidth=2.6*k;
+  g.globalAlpha=listening?.65+.35*Math.max(a,GR.lv):.35;
+  // expands from the middle: low tones in the centre, higher tones further out on both sides,
+  // and the bars spread apart as the guitar gets louder
+  // six strings left to right (E A D G B E); equal spacing that widens with the volume
+  const lvl=Math.max(vLv,GR.e*.5),gap=S*(.1+.07*Math.pow(lvl,.7)),minH=S*.06,maxH=S*.42;
+  for(let j=0;j<6;j++){
+    const h=minH+(maxH-minH)*GBs[j]*(1+.15*GR.e);
+    const x=S/2+(j-2.5)*gap;g.beginPath();g.moveTo(x,S/2-h/2);g.lineTo(x,S/2+h/2);g.stroke();
+  }
+  g.globalAlpha=1;
+}
+function drawWave(){
+  cntUpdate(); // checked every frame so the number changes exactly with the click
+  const now=performance.now()/1000,dt=Math.min(.1,now-(wlast||now));wlast=now;
+  if(ctx){const ct=ctx.currentTime-lat();
+    for(let i=wq.length-1;i>=0;i--){const [k,t,v]=wq[i];if(t<=ct){const R=WR[k];R.e=Math.max(R.e,v);R.p=R.p.map(x=>x+1+Math.random()*2);wq.splice(i,1)}}}
+  for(const R of WR){R.e*=Math.exp(-dt/R.d);if(!playing&&R.e<.002)R.e=0;R.p=R.p.map((x,j)=>x+dt*(.4+j*.3))}
+  // stop square in the rings from the long press until the beat has stopped, fading in and out
+  const endOn=playing&&(outroReq||!!(outro&&outro.manual));endA+=((endOn?1:0)-endA)*Math.min(1,dt/(endOn?.12:.25));if(endA<.01&&!endOn)endA=0;
+  renderRings($('wave'),136,endA);
+  if(focusOn){const c=$('bigwave');renderRings(c,c.clientWidth||300,endA);$('fbpm').firstChild.textContent=Math.round(bpm)}
+}
+// Countdown: one ring at a time, from the inside out, and a fourth, bigger ring on the last count
+let cntStart=null,cntShown=-1,cntHideAt=0,endA=0;
+let ripAt=-1e9,ripPh=[0,0,0];function ripple(){ripAt=performance.now();ripPh=ripPh.map(()=>Math.random()*6.28)}
+function renderRings(cv,S,endA=0){
+  if(!cv)return;const rt=(performance.now()-ripAt)/1000;const dpr=window.devicePixelRatio||1,px=Math.round(S*dpr);
+  if(cv.width!==px){cv.width=cv.height=px}
+  const g=cv.getContext('2d'),k=S/136;g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,S,S);
+  if(tapNum!==null&&tapNum>=1&&tapNum<=4){
+    // the new ring shows at once, together with the number; the previous one fades out quickly from the same moment
+    const n=4-tapNum,CD=[WR[2],WR[1],WR[0],{r:.43,w:3,c:'#4cc26e'}],pa=n>0?Math.max(0,1-rt/.05):0;
+    const ring=(R,al)=>{if(al<=0)return;g.beginPath();g.arc(S/2,S/2,S*R.r,0,Math.PI*2);g.lineWidth=R.w*Math.max(1,k*.8);g.strokeStyle=R.c;g.globalAlpha=.55*al;g.stroke()};
+    ring(CD[Math.max(0,n-1)],pa);ring(CD[n],1);g.globalAlpha=1;
+    g.fillStyle='#fff';g.font='800 '+Math.round(30*k)+'px Archivo,system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(String(tapNum),S/2,S/2+k);return}
+  // play with count-in: before the first number the rings fade out one by one, outermost first
+  const hd=cntStart!==null&&tapNum===null?(performance.now()-cntHideAt)/1000:-1;
+  for(let i=0;i<WR.length;i++){const R=WR[i];
+    const hf=hd<0?1:Math.max(0,Math.min(1,1-(hd-i*.04)/.1)),he=hf*hf*(3-2*hf);if(he<=0)continue;
+    const base=S/2*R.r*2*(.93+.07*he),amp=base*R.a*R.e;
+    g.beginPath();
+    for(let n=0;n<=120;n++){const th=n/120*Math.PI*2;
+      const r=base*(1+.24*R.e)+amp*(.55*Math.sin(3*th+R.p[0])+.3*Math.sin(5*th+R.p[1])+.15*Math.sin(8*th+R.p[2]));
+      const x=S/2+r*Math.cos(th),y=S/2+r*Math.sin(th);n?g.lineTo(x,y):g.moveTo(x,y)}
+    g.closePath();g.lineWidth=R.w*Math.max(1,k*.8);g.strokeStyle=R.c;g.globalAlpha=(.55+.45*Math.min(1,R.e*1.5))*he;g.stroke();
+  }
+  g.globalAlpha=1;
+  if(endA>0&&tapNum===null){g.globalAlpha=endA;g.fillStyle='#ff8a2b';
+    // a filled square: the stop symbol, slightly rounded, growing a little as it fades in
+    const a=22*k*(.85+.15*endA),r=2.5*k;g.beginPath();if(g.roundRect)g.roundRect(S/2-a/2,S/2-a/2,a,a,r);else g.rect(S/2-a/2,S/2-a/2,a,a);g.fill();g.globalAlpha=1}
+  if(tapNum===null&&cntStart===null&&endA<.5&&(ON.b||ON.s)){g.fillStyle='rgba(255,255,255,.92)';g.font='800 '+Math.round(20*k)+'px Archivo,system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(NOTE[root]+rootQ,S/2,S/2+k)}
+  if(tapNum!==null){g.fillStyle='#fff';g.font='800 '+Math.round(30*k)+'px Archivo,system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(String(tapNum),S/2,S/2+k)}
+}
+const tHits=[];function tone_(t,d){tHits.push([t,d]);if(tHits.length>24)tHits.shift()}
+// is the mic (analysed over the last ~90 ms) likely hearing one of our own tonal drums right now?
+function inDrumTail(now){for(const [h,d] of tHits)if(now-h>-.02&&now-h<d+.1)return true;return false}
+function play(i,t){
+  t+=Math.random()*.006;
+  const P=STY[style],fill=$('fill').checked;
+  dst=P.pump?pumpBus:null;
+  const cymNow=$('cym').checked&&hasCym(P)&&i===0&&bar%8===0,fillNow=fill&&!P.nofill&&bar%8===7&&i>=12;
+  if(cymNow||fillNow||['K','S','A','R','H','O','T','M','Q','U','V','P','N','D'].some(k=>at(P[k],i))){hits.push(t);if(hits.length>48)hits.shift()}
+  const on=k=>P[k]&&!muted[k];
+  if(cymNow&&!muted.H){crash(t,.8);wev(2,t,1)}
+  const fillMuted=P.fill?muted[P.fill[0]]&&muted[P.fill[1]]:P.S?muted.S:P.R?muted.R:false;
+  if(fill&&P.build&&bar%8===7){ // build: claps in 8ths, then 16ths, rising; kick drops out halfway
+    if((i<8?i%2===0:true)&&!muted.A){const bv=.3+i/16*.75;lane('A',t,bv);wev(1,t,bv)}
+    if(i<8&&i%4===0&&!muted.K){kick(t,.9);wev(0,t,.9);tone_(t,.42)}
+    const hv=on('H')?at(P.H,i):0;if(hv){wev(2,t,hv*.7);hat(t,hv*.7)}
+    dst=null;return}
+  if(fill&&!P.nofill&&bar%8===7&&i>=12){const fv=.6+(i-12)*.12;if(!fillMuted){const F=P.fill||['F1','F2'];lane(i<14?F[0]:F[1],t,fv);wev(1,t,fv);tone_(t,.42)}if(i===12&&!muted.K){kick(t,.8);wev(0,t,.8);tone_(t,.42)}return}
+  let v;
+  if(on('K')&&(v=at(P.K,i))){wev(0,t,v);kick(t,v);tone_(t,.42)}
+  if(on('S')&&(v=at(P.S,i))){wev(1,t,v);snare(t,v);tone_(t,.22)}
+  if(on('R')&&(v=at(P.R,i))){wev(1,t,v);lane('R',t,v);tone_(t,.12)}
+  if(on('O')&&(v=at(P.O,i))){wev(2,t,v);ohat(t,v)}
+  else if(on('H')&&(v=at(P.H,i))){wev(2,t,v);hat(t,v)}
+  if(on('T')&&(v=at(P.T,i))){wev(2,t,v);lane('T',t,v)}
+  if(on('M')&&(v=at(P.M,i))){wev(2,t,v);lane('M',t,v)}
+  if(on('Q')&&(v=at(P.Q,i))){wev(1,t,v);lane('Q',t,v);tone_(t,.3)}
+  if(on('U')&&(v=at(P.U,i))){wev(0,t,v);lane('U',t,v);tone_(t,.35)}
+  if(on('V')&&(v=at(P.V,i))){wev(2,t,v);lane('V',t,v);tone_(t,.1)}
+  if(on('A')&&(v=at(P.A,i))){wev(1,t,v);lane('A',t,v)}
+  if(on('P')&&(v=at(P.P,i))){wev(2,t,v);lane('P',t,v);tone_(t,.08)}
+  if(on('N')&&(v=at(P.N,i))){wev(1,t,v);lane('N',t,v);tone_(t,.22)}
+  if(on('D')&&(v=at(P.D,i))){wev(0,t,v);lane('D',t,v);tone_(t,.28)}
+}
+// Outros: one closing bar per style (16 steps), then the final hit(s)
+const OUT={
+  // Rock: snare roll that tumbles down the toms, then two kick+snare stabs
+  rock:{S:'xxxx........x.x.',F1:'....xxxx........',F2:'........xxxx....',K:'x...........x.x.',end:['C','K','F2']},
+  // Pop: groove thins to quarter notes, then a dry "button" with no cymbal
+  pop:{K:'x.......x.......',S:'....x.......x...',H:'x...x...x...x...',end:['K','S']},
+  // Disco: four on the floor carries on, open hats lift, snare pick-up; ends on a cymbal + open hat
+  disco:{K:'x...x...x...x...',O:'..x...x...x...x.',S:'....x.......x.xx',end:['C','O']},
+  // Indie rock: everything on driving eighths, getting louder; crash + kick + tambourine
+  indie:{K:'x.x.x.x.x.x.x.x.',S:'..x...x...xxxxxx',T:'x.x.x.x.x.x.x.x.',end:['C','K','T']},
+  // EDM: the beat drops out, a clap riser speeds up, then one big clap + crash
+  edm:{A:'x...x...x.x.xxxx',O:'..x...x.........',end:['A','C']},
+  // Punk: kick and snare hammer together, a 16th snare roll; everything at once
+  punk:{K:'x.x.x.x.x.x.x...',S:'x.x.x.x.xxxxxxxx',end:['C','K','S']},
+  // Funk: syncopated snare hits with ghost notes, ends on a kick + snare + open hat stab
+  funk:{K:'x..x..x.........',S:'.g.gx.g.g.xxx.x.',H:'xgxgxgxgxg......',end:['K','S','O']},
+  // Half-time: slow and heavy, floor tom answers; crash with kick and floor tom
+  halv:{K:'x.........x.....',S:'........X.......',F2:'............x.x.',end:['C','K','F2']},
+  // Ballad: soft tom fill; ends on a cymbal and the floor tom
+  ballade:{K:'x.........x.....',S:'....x...........',F1:'..........x.x...',F2:'.............x.x',end:['C','F2']},
+  // Country: "shave and a haircut … two bits" on the snare, tambourine; tambourine + kick
+  country:{K:'x.......x.......',S:'x..xx.x.x...x.x.',T:'....x.......x...',end:['T','K']},
+  // March: the snare roll builds, ends on bass drum + snare
+  train:{K:'X...x...X...x...',S:'X.gxX.gxXxxxXxxx',end:['K','S']},
+  // Folk: shaker fades out, rim answers; kick + rim
+  folk:{K:'x.......x.......',R:'....x.......x...',M:'xgxgxgxgxgxg....',end:['K','R']},
+  // Son: bongos wind down, the deep bongo closes; claves + deep bongo
+  latin:{V:'..x.x...x..x..x.',N:'xgxgxg.gxgxg....',D:'......X.....X.X.',end:['V','D']},
+  // Salsa: cáscara, then a timbal roll; timbal + tumba (the classic "cierre")
+  salsa:{V:'..x.x...x..x..x.',P:'x.x.xx.xx.xx....',I:'............xxxx',end:['I','U']},
+  // Electronica: the broken beat thins out; kick + clap
+  elektronika:{K:'X.......x.......',A:'....X.......x...',H:'xgxxxgxg........',end:['K','A']},
+  // Bossa nova: the pattern drifts out; soft kick + rim
+  bossa:{K:'x..xx..xx..x....',R:'x..x..x...x.....',end:['K','R']},
+  // Rap: the beat keeps nodding, then a last kick with an open hat
+  rap:{K:'X.....x...X.....',S:'....X.......X...',H:'x.g.x.g.x.g.....',end:['K','O']},
+  def:{K:'x.......x.......',S:'........x.x.xxxx',end:['C','K']}
+};
+let outro=null,outroReq=false;
+const hasCym=P=>!P.nocym&&!!(P.H||P.O);
+// the instruments an outro may use: only the style's own sounds (plus its fill drums)
+function setOf(P){const s=new Set(LANE_ORDER.filter(k=>typeof P[k]==='string'));
+  if(P.fill)P.fill.forEach(k=>s.add(k));else if(P.S||P.R){s.add('F1');s.add('F2')}
+  if(hasCym(P))s.add('C');return s}
+function outroHit(k,t,v){
+  if(muted[k])return;
+  const P=STY[style];
+  if(k==='K'){kick(t,v);wev(0,t,v);tone_(t,.42)}
+  else if(k==='S'){snare(t,v);wev(1,t,v);tone_(t,.22)}
+  else if(k==='H'){hat(t,v);wev(2,t,v)}
+  else if(k==='O'){ohat(t,v);wev(2,t,v)}
+  else if(k==='C'){crash(t,v);wev(2,t,v)}
+  else{lane(k,t,v);wev(['U','D','F2'].includes(k)?0:['S','R','A','Q','N','F1','I'].includes(k)?1:2,t,v);tone_(t,.3)}
+  hits.push(t);if(hits.length>48)hits.shift();
+}
+function playOutro(i,t){
+  const P=STY[style],O=OUT[style]||OUT.def,ok=setOf(P);dst=P.pump?pumpBus:null;
+  for(const k in O){if(k==='end'||!ok.has(k))continue;const v=at(O[k],i);if(v)outroHit(k,t,Math.min(1,v+i/16*.25))}
+}
+function outroEnd(t){
+  const P=STY[style],O=OUT[style]||OUT.def,ok=setOf(P);dst=null;
+  let n=0;for(const k of O.end)if(ok.has(k)){outroHit(k,t,k==='C'?.85:1);n++}
+  if(!n){const f=[...ok].find(k=>k!=='C'&&!k.startsWith('F'));if(f)outroHit(f,t,1)} // own beat: end on its first sound
+}
+function tick(){
+  if(!playing) return;
+  const sp=60/bpm/(STY[style].half?2:4);
+  const LA=document.hidden?1.2:.12;
+  while(nextT<ctx.currentTime+LA){
+    // Auto stop (mic only): when the guitar has stopped, play the style's outro bar,
+    // then a final hit on the next "1" and stop. If the guitar comes back, carry on.
+    const barLen=4*60/bpm;
+    const atBar=step%(STY[style].half?8:16)===0;
+    if(!outro&&atBar&&outroReq){outro={n:0,manual:true};outroReq=false;setArmed(false)}
+    {const P=STY[style],spb=P.half?2:4;if(step%spb===0){const ab=bar*(P.half?8:4)+step/spb;if(ab%2===0){const s=ab/2;slotStart[s]=nextT;delete slotStart[s-48];
+      if(learn&&s>=learn.s0+learn.n)finishLearn();
+      if(pendLearn&&!learn&&ab%4===0){pendLearn=false;startLearn(s)}}}}
+    if(!outro&&atBar&&listening&&gHeard&&$('autostop').checked&&nextT-lastGuitar>=(stopBars-1)*barLen+30/bpm)outro={n:0};
+    if(outro&&!outro.manual&&nextT-lastGuitar<60/bpm)outro=null;
+    if(outro&&outro.n>=16){if(ON.d)outroEnd(nextT);bandEnd(nextT);outro=null;playing=false;onsets=[];setTimeout(()=>{autoMicOff();ui()},0);break}
+    {const tt=nextT+((outro?outro.n:step)%2&&STY[style].sw?STY[style].sw*sp:0);
+    if(outro){if(ON.d)playOutro(outro.n,tt);bandOutro(outro.n,tt);outro.n++}
+    else{if(ON.d)play(step,tt);bandPlay(step,tt)}}
+    if(step%(STY[style].half?2:4)===0){beats.push(nextT);if(beats.length>16)beats.shift()}
+    vis.push([nextT,outro?outro.n-1:step]);if(vis.length>64)vis.shift();
+    const c=Math.max(-sp*.3,Math.min(sp*.3,corr));corr-=c;
+    nextT+=sp+c;step=(step+1)%16;if(step===0)bar++;
+  }
+}
+setInterval(tick,25);
+
+// Keep playing with the screen off: send the sound through a media element
+// (the phone treats it as music playback) and show controls on the lock screen
+let outComp=null,msd=null,bgEl=null,routedBg=false;
+function bgPrepare(){
+  if(bgEl||!ctx||!ctx.createMediaStreamDestination)return;
+  msd=ctx.createMediaStreamDestination();
+  bgEl=document.createElement('audio');bgEl.setAttribute('playsinline','');bgEl.srcObject=msd.stream;
+  bgEl.play().catch(()=>{});
+  if('mediaSession' in navigator){try{
+    const ab=new URL('apple-touch-icon.png',location.href).href,ib=new URL('icon-512.png',location.href).href;
+    navigator.mediaSession.metadata=new MediaMetadata({title:'theBand',artist:'theBand',album:'theBand',
+      artwork:[{src:ab,sizes:'180x180',type:'image/png'},{src:ib,sizes:'512x512',type:'image/png'}]});
+    navigator.mediaSession.setActionHandler('pause',()=>stop());
+    navigator.mediaSession.setActionHandler('stop',()=>stop());
+    navigator.mediaSession.setActionHandler('play',()=>{if(!playing&&ctx)startDrums(ctx.currentTime+.1)});
+  }catch(e){}}
+}
+function route(bg){
+  if(!msd||!outComp||bg===routedBg)return;routedBg=bg;
+  try{if(bg){outComp.connect(msd);outComp.disconnect(ctx.destination)}else{outComp.connect(ctx.destination);outComp.disconnect(msd)}}catch(e){}
+}
+document.addEventListener('pointerdown',()=>{initAudio();bgPrepare();if(ctx&&playing)lastGuitar=Math.max(lastGuitar,ctx.currentTime);if(bgEl&&bgEl.paused)bgEl.play().catch(()=>{})},true);
+document.addEventListener('visibilitychange',()=>{
+  const hidden=document.visibilityState==='hidden';
+  if(ctx&&ctx.state!=='running')ctx.resume().catch(()=>{});
+  route(hidden&&(playing||listening));
+  if('mediaSession' in navigator)try{navigator.mediaSession.playbackState=playing?'playing':'paused'}catch(e){}
+  tick();
+});
+
+function lat(){return ctx.outputLatency||ctx.baseLatency||0}
+function startDrums(anchor,fromMic){
+  const p=60/bpm;let t=anchor;
+  while(t<ctx.currentTime+.05)t+=p;
+  nextT=t;step=0;bar=0;corr=0;beats=[];vis=[];playing=true;offs=0;offN=0;bpm0=bpm;lastGuitar=Math.max(lastGuitar,t);
+  wakeOn();
+  // started by hand (play / Tap beat) with "stop when I stop playing" on: listen only to notice when you stop
+  // started with the mic (four strums): learn the round now. Started with play or Tap beat: play at once,
+  // in the round learned before (from its first chord), or in the key until a round is learned
+  gHeard=!!fromMic;slotStart={};learn=null;pendLearn=false;progL0=0;if(hmode==='laer'&&fromMic)startLearn(0);
+  if(!listening&&($('autostop').checked||(hmode!=='folg'&&$('autokey').checked))){micAuto=true;start()}
+  ui();
+}
+let micAuto=false;
+function autoMicOff(){if(micAuto){micAuto=false;if(listening)micOff()}}
+function phase(t){
+  const p=60/bpm;let best=null;
+  for(const b of beats){const e=t-(b+lat());if(best===null||Math.abs(e)<Math.abs(best))best=e}
+  if(best===null||Math.abs(best)>p*.15)return;
+  // learn the steady offset (latency), and correct only real deviations from it,
+  // so drums and player can't keep pushing each other faster
+  offs+=(best-offs)/Math.min(++offN,12);
+  const dev=best-offs;
+  if(offN>=4&&Math.abs(dev)>.015)corr+=Math.max(-.02,Math.min(.02,dev*.12));
+}
+let offs=0,offN=0,bpm0=100,hits=[];
+
+function estimate(){
+  const o=onsets;if(o.length<4)return;
+  const h=new Float32Array(182),now=o[o.length-1];
+  for(let i=0;i<o.length;i++)for(let j=i+1;j<o.length;j++){
+    const d=o[j]-o[i];if(d>2.2)break;
+    const rw=Math.exp(-(now-o[j])/6);
+    for(let m=1;m<=4;m++){
+      const b=60*m/d;if(b<60||b>180)continue;
+      const r=Math.round(b);
+      for(let k=-3;k<=3;k++){const bi=r+k;if(bi>=60&&bi<=180)h[bi]+=rw/m*Math.exp(-k*k/2)}
+    }
+  }
+  let best=0,cand=0;
+  for(let b=60;b<=180;b++){const s=h[b]*Math.exp(-((b-110)**2)/4050);if(s>best){best=s;cand=b}}
+  if(!cand)return;
+  if(!haveTempo){bpm=cand;haveTempo=o.length>=5;return}
+  if(playing){
+    // gentle: max 0.5 BPM per anslag, within ±12 % of the starting tempo, no double/half jumps
+    if(Math.abs(cand-bpm)>bpm*.12)return;
+    const nb=bpm+Math.max(-.5,Math.min(.5,(cand-bpm)*.15));
+    bpm=Math.max(bpm0*.88,Math.min(bpm0*1.12,nb));return;
+  }
+  if(Math.abs(cand-bpm)<=6){bpm+=(cand-bpm)*.25;pendN=0}
+  else if(Math.abs(cand-pend)<=3){if(++pendN>=3){bpm=cand;pendN=0}}
+  else{pend=cand;pendN=1}
+}
+
+let lastGuitar=0,gHeard=false; // gHeard: the guitar has been heard since this start
+// Our own drums leak from the speaker into the mic at a fixed delay after each hit.
+// Learn that delay (it is far more regular than a human strum) and ignore hits there.
+let leak=[],leakD=null;
+function isLeak(t){
+  let h=null;for(let k=hits.length-1;k>=0;k--){if(hits[k]<=t+.02){h=hits[k];break}}
+  if(h===null)return false;
+  const e=t-h;if(e<-.02||e>.3)return false;
+  leak.push(e);if(leak.length>60)leak.shift();
+  if(leak.length>=10){const b={};let best=0;for(const x of leak){const k=Math.round(x/.006);b[k]=(b[k]||0)+1;if(b[k]>best){best=b[k];leakD=k*.006}}
+    if(best<leak.length*.4)leakD=null}
+  return leakD!==null&&Math.abs(e-leakD)<.014;
+}
+// Count-in: before the drums play, 4 strums (or claps) on the beat set the tempo
+let cin=[];
+const MIC='<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg>';
+let micShown='';
+function micUI(){
+  const g=$('go'),h=listening&&!playing&&!clapMode?'<span class="cnt">'+(4-cin.length)+'</span>':MIC;
+  if(h!==micShown){g.innerHTML=h;micShown=h}
+}
+const leakE=[];
+function ownDrum(t,hi){
+  if(!hits.some(h=>t-h>-.01&&t-h<.18))return false;
+  leakE.push(hi);if(leakE.length>40)leakE.shift();
+  if(leakE.length<6)return true;
+  const m=[...leakE].sort((a,b)=>a-b)[leakE.length>>1];
+  return hi<m*3;
+}
+function onOnset(t,hi){
+  if(clapMode)return; // tapping sets the tempo: the mic doesn't count meanwhile
+  if(playing&&(ownDrum(t,hi||0)||isLeak(t)))return;
+  gFlash=performance.now();
+  if(!playing){
+    if(cin.length&&t-cin[cin.length-1]>2.5)cin=[];
+    cin.push(t);
+    if(cin.length>=4){
+      if(!manual){const d=[];for(let i=1;i<cin.length;i++)d.push(cin[i]-cin[i-1]);d.sort((a,b)=>a-b);
+        let b=60/d[1];while(b<50)b*=2;while(b>220)b/=2;bpm=bpm0=b;haveTempo=true}
+      cin=[];onsets=[];startDrums(t,true);
+    }
+    micUI();return;
+  }
+  onsets.push(t);while(onsets.length&&t-onsets[0]>10)onsets.shift();
+  if(!manual&&$('follow').checked)estimate();
+  phase(t);
+}
+setInterval(()=>{if(cin.length&&ctx&&ctx.currentTime-cin[cin.length-1]>2.5){cin=[];micUI()}},250);
+
+// Onset detection on raw samples: rise in high-frequency energy, in dB, per 256-sample hop
+let xp=0,hist=[],nfl=1e-6,proc=null,heard=0;
+// Is a guitar ringing? Sustained, tonal energy (peaky spectrum) in 180–1500 Hz.
+// Drums are short and noisy, so they don't count; this decides when to auto-stop.
+let vPeak=-70,gFloor=Infinity,vPk=-70,vLv=0,fbuf2=null,hHold=0;const GBd=[-120,-120,-120,-120,-120,-120];
+const STR=[82.41,110,146.83,196,246.94,329.63],BE=[180,257,367,524,748,1068,1500],GBt=[0,0,0,0,0,0],GBs=[0,0,0,0,0,0];
+let gan=null,gbuf=null,pc=0,eFl=1e-9,presN=0,guitarOn=false,gLv=0,refAn=null,refBuf=null;const refH=[],micH=[],ratios=[];let lagF=1,lagN=0;
+function presence(){
+  if(!gan)return;gan.getFloatFrequencyData(gbuf);
+  const bw=ctx.sampleRate/gan.fftSize,a=Math.round(180/bw),z=Math.round(1500/bw);
+  let E=0,sl=0,n=0;
+  for(let i=a;i<z;i++){const q=Math.pow(10,gbuf[i]/10)+1e-14;E+=q;sl+=Math.log(q);n++}
+  const F=Math.exp(sl/n)/(E/n);
+  // our own drums in this band, aligned to the speaker→mic delay (learned as the best-matching lag)
+  let R=0;
+  if(refAn&&playing){refAn.getFloatFrequencyData(refBuf);for(let i=a;i<z;i++)R+=Math.pow(10,refBuf[i]/10)}
+  refH.push(R);micH.push(E);if(refH.length>40){refH.shift();micH.shift()}
+  if(++lagN%10===0&&refH.length>=30){let best=-1e9;
+    for(let L=0;L<=5;L++){let sx=0,sy=0,sxx=0,syy=0,sxy=0,c=0;
+      for(let i=L;i<refH.length;i++){const r=refH[i-L],m=micH[i];if(r>1e-12&&m>1e-12){const x=Math.log(r),y=Math.log(m);sx+=x;sy+=y;sxx+=x*x;syy+=y*y;sxy+=x*y;c++}}
+      if(c>10){const cv=(sxy-sx*sy/c)/Math.sqrt(Math.max(1e-9,(sxx-sx*sx/c)*(syy-sy*sy/c)));if(cv>best){best=cv;lagF=L}}}}
+  const n0=refH.length-1-lagF;let RL=0;for(let j=n0-1;j<=n0+1;j++)if(j>=0&&j<refH.length)RL=Math.max(RL,refH[j]);
+  if(RL>1e-10&&E>1e-12){ratios.push(E/RL);if(ratios.length>160)ratios.shift()}
+  let k=0;if(ratios.length>=12){const q=[...ratios].sort((x,y)=>x-y);k=q[Math.floor(q.length*.4)]}
+  // on the speaker the mic also hears the band: learn how strongly it comes back (the lowest ratios,
+  // when only the band is there) and don't count that part as guitar or as chord notes
+  const spkOn=$('spk').checked;let k10=0;if(spkOn&&ratios.length>=12){const q=[...ratios].sort((x,y)=>x-y);k10=q[Math.floor(q.length*.1)]}
+  const leak=spkOn&&RL>1e-10?2.5*k10*RL:0;
+  const floor=Math.max(eFl*10,leak);
+  if(!playing&&refH.some(x=>x>0)){refH.length=0;micH.length=0}
+  const loud=E>floor&&E>1e-9,on=loud&&F<.38;
+  if(RL<=1e-10&&E<=eFl*10)eFl=E<eFl?E:eFl*1.01;
+  presN=on?presN+1:0;guitarOn=presN>=3;
+  // Display only (the mic and its sensitivity are untouched): auto-gain for the guitar bars.
+  // A slowly falling "recent peak" sets the top of the scale, with headroom, so soft playing
+  // still moves the bars and loud playing doesn't pin them at the top.
+  const edb=10*Math.log10(E/n+1e-20);
+  vPeak=on?Math.max(edb,vPeak-.12):Math.max(-95,vPeak-.12);
+  const top=vPeak+6,range=30;
+  const tl=on?Math.pow(Math.max(0,Math.min(1,(edb-(top-range))/range)),1.2):0;gLv+=(tl-gLv)*.5;
+  gFloor=floor;
+  // six bars, one per frequency band (low to high, like six strings); only while the guitar is heard
+  if(guitarOn){lastGuitar=ctx.currentTime;if(playing)gHeard=true}
+  // which notes sound (chroma), with the band taken out on the speaker: for the round, the key and the live chord
+  if(loud&&on){const fr=new Float32Array(12);let tot=0;const kk=spkOn?k10*1.5:0;
+    for(let i=Math.round(150/bw);i<Math.round(1000/bw);i++){let q=Math.pow(10,gbuf[i]/10);
+      if(kk&&playing)q-=kk*Math.pow(10,refBuf[i]/10);if(q<=0)continue;
+      const p=((Math.round(12*Math.log2(i*bw/440))+69)%12+12)%12;fr[p]+=q;tot+=q}
+    if(tot>0){for(let p=0;p<12;p++)CH[p]+=(fr[p]/tot-CH[p])*.35;learnFrame(ctx.currentTime-.06,fr,tot);keyFrame(fr,tot)}}
+  chooseRoot();
+}
+function process(e){
+  const x=e.inputBuffer.getChannelData(0),n=x.length,H=256,sr=ctx.sampleRate,now=ctx.currentTime;
+  let mx=0;
+  for(let h=0;h+H<=n;h+=H){
+    let hi=0,all=0;
+    for(let i=h;i<h+H;i++){const d=x[i]-xp;xp=x[i];hi+=d*d;all+=x[i]*x[i]}
+    hi/=H;all/=H;if(all>mx)mx=all;
+    let base=hi;if(hist.length){base=0;for(const v of hist)base+=v;base/=hist.length}
+    hist.push(hi);if(hist.length>4)hist.shift();
+    nfl=hi<nfl?hi:nfl*1.0015;
+    const rise=10*Math.log10((hi+1e-12)/(base+1e-12));
+    const thr=10-sens*7,gate=Math.max(1e-8,nfl*(12-sens*9));
+    const t=now-(n-h-H)/sr-.01;
+    if(rise>thr&&hi>gate&&t-lastOn>.09){lastOn=t;heard++;onOnset(t,hi)}
+  }
+  level=mx;
+  if(++pc%3===0)presence();
+}
+
+async function start(){
+  initAudio();await resumeAudio();
+  const spk=$('spk').checked;
+  try{
+    const a={echoCancellation:spk,noiseSuppression:false,autoGainControl:false};
+    if(micId)a.deviceId={exact:micId};
+    try{stream=await navigator.mediaDevices.getUserMedia({audio:a})}
+    catch(e2){if(!micId)throw e2;delete a.deviceId;stream=await navigator.mediaDevices.getUserMedia({audio:a})}
+    const tr=stream.getAudioTracks()[0];
+    // another app can take over the mic: then stop listening, so the silence isn't taken for you having stopped
+    if(tr)tr.onended=tr.onmute=()=>{if(listening&&stream&&stream.getAudioTracks()[0]===tr){micAuto=false;micOff()}};$('michint').textContent=tr&&tr.label?'Lytter med: '+tr.label:'';
+    listInputs();
+  }catch(e){
+    toast('Appen får ikke bruke mikrofonen. Gi tilgang i telefonens innstillinger, eller bruk Tap beat og play.');
+    return;
+  }
+  const src=ctx.createMediaStreamSource(stream);
+  proc=ctx.createScriptProcessor(1024,1,1);
+  const mute=ctx.createGain();mute.gain.value=0;
+  // Only the guitar's range reaches the detectors: cut kick (<150 Hz) and hats/cymbals (>2.5 kHz)
+  const hp=ctx.createBiquadFilter();hp.type='highpass';hp.frequency.value=150;hp.Q.value=.7;
+  const lo=ctx.createBiquadFilter();lo.type='lowpass';lo.frequency.value=2500;lo.Q.value=.7;
+  src.connect(hp);hp.connect(lo);lo.connect(proc);proc.connect(mute);mute.connect(ctx.destination);
+  gan=ctx.createAnalyser();gan.fftSize=4096;gan.smoothingTimeConstant=0;lo.connect(gan);gbuf=new Float32Array(gan.frequencyBinCount);
+  eFl=1e-9;presN=0;guitarOn=false;
+  proc.onaudioprocess=process;
+  onsets=[];hist=[];nfl=1e-6;heard=0;haveTempo=false;cin=[];leak=[];leakD=null;listening=true;ui();wakeOn();
+}
+function stop(){
+  playing=false;listening=false;wakeOff();tapReset();
+  if(proc){proc.onaudioprocess=null;try{proc.disconnect()}catch(e){}proc=null}
+  if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;level=0;
+  ui();
+}
+function say(s){const e=$('status');if(e)e.textContent=s}
+function ui(){
+  micUI();
+  const go=$('go'),pb=$('play');pb.classList.toggle('on',playing);const fp=$('fplay');if(fp){fp.classList.toggle('on',playing);fp.setAttribute('aria-label',playing?'Pause':'Spill av')}pb.setAttribute('aria-label',playing?'Pause':'Spill av');
+  go.classList.toggle('stop',listening);go.setAttribute('aria-pressed',String(listening));go.setAttribute('aria-label',listening?'Slå av mikrofonen':'Lytt på gitaren');
+  if(playing&&listening)say('Følger deg. Hold et jevnt tempo, så justerer trommene seg etter deg.');
+  else if(playing)say('Spiller uten mikrofon. Trykk takten for å justere tempo og slag.');
+  else if(listening)say('Lytter … spill 4–6 tydelige anslag på slagene.');
+  else say('Trykk på mikrofonen og spill noen akkorder. Trommene kommer inn når takten er funnet.');
+}
+
+// The mic button only turns listening on and off; the play button controls the drums
+// Which microphone/input to use. With a USB amp or speaker connected, the phone may switch
+// to that device's input (often silent); pick the phone's own mic here, or the amp's input
+// if your guitar is plugged into it. New/removed devices are detected automatically.
+let micId='',knownIns=null;
+try{micId=localStorage.getItem('theband-mic')||''}catch(e){}
+async function listInputs(changed){
+  if(!navigator.mediaDevices||!navigator.mediaDevices.enumerateDevices)return;
+  let ds=[];try{ds=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='audioinput')}catch(e){return}
+  const sel=$('micsel'),cur=micId;sel.textContent='';
+  const add=(v,t)=>{const o=document.createElement('option');o.value=v;o.textContent=t;sel.appendChild(o)};
+  add('','Automatisk');
+  ds.forEach((d,i)=>{if(d.deviceId&&d.deviceId!=='default')add(d.deviceId,d.label||('Mikrofon '+(i+1)))});
+  sel.value=[...sel.options].some(o=>o.value===cur)?cur:'';
+  const ids=ds.map(d=>d.deviceId).join(',');
+  if(changed&&knownIns!==null&&ids!==knownIns){
+    const had=knownIns,now=ds.filter(d=>d.deviceId&&!had.includes(d.deviceId));
+    $('michint').textContent=now.length?'Ny lydenhet koblet til: '+(now[0].label||'ukjent')+'. Hører ikke appen gitaren, velg mikrofon over.':'En lydenhet ble koblet fra.';
+    if(cur&&!ds.some(d=>d.deviceId===cur)){micId='';sel.value=''}
+    if(listening){micOff();start()}
+  }
+  knownIns=ids;micRadios();
+}
+function micRadios(){const sel=$('micsel'),box=$('micradios');box.textContent='';
+  const many=sel.options.length>1;
+  $('michelp').textContent=many?'Automatisk lar telefonen velge selv. Velg en annen hvis appen ikke hører gitaren, for eksempel når du har koblet til en forsterker.'
+    :'Automatisk: telefonen velger mikrofon selv. Kobler du til en forsterker eller ekstern mikrofon, kan du velge den her.';
+  if(!many)return;
+  for(const o of sel.options){const l=document.createElement('label');l.className='rad';
+    const r=document.createElement('input');r.type='radio';r.name='mic';r.value=o.value;r.checked=o.value===sel.value;
+    r.onchange=()=>{if(!r.checked)return;sel.value=o.value;sel.dispatchEvent(new Event('change'))};
+    const t=document.createElement('span');t.textContent=o.textContent;l.append(r,t);box.appendChild(l)}}
+micRadios();
+$('micsel').onchange=e=>{micId=e.target.value;try{localStorage.setItem('theband-mic',micId)}catch(x){}if(listening){micOff();start()}};
+if(navigator.mediaDevices&&navigator.mediaDevices.addEventListener)navigator.mediaDevices.addEventListener('devicechange',()=>listInputs(true));
+listInputs();
+function micOff(){
+  listening=false;tapReset();
+  if(proc){proc.onaudioprocess=null;try{proc.disconnect()}catch(e){}proc=null}
+  if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;level=0;
+  if(!playing)wakeOff();ui();
+}
+$('go').onclick=()=>{micAuto=false;listening?micOff():start()};
+// short press: play/pause. Long press while playing: the outro comes in on the next bar.
+let lpT=null,longFired=false;
+// the same on the big view's play button; both buttons show the "armed" state together
+function setArmed(on){for(const id of ['play','fplay']){const b=$(id);if(b)b.classList.toggle('armed',on)}}
+for(const id of ['play','fplay']){const b=$(id);
+  b.addEventListener('pointerdown',e=>{
+    longFired=false;b.classList.add('press');
+    clearTimeout(lpT);lpT=setTimeout(()=>{if(playing&&!outro){longFired=true;outroReq=true;setArmed(true);haptic()}},500);
+  });
+  for(const ev of ['pointerup','pointerleave','pointercancel'])b.addEventListener(ev,()=>{clearTimeout(lpT);b.classList.remove('press')});
+  b.addEventListener('contextmenu',e=>e.preventDefault());
+}
+$('wave').addEventListener('click',()=>{if(!focusOn)flip(true)});
+// the whole top area can be swiped sideways to change beat
+// One gesture handler for the whole focus view:
+// drag up/down anywhere = tempo (1 BPM per 10 px), swipe sideways = change beat, tap the rings = back
+let fg=null;
+$('focus').addEventListener('pointerdown',e=>{
+  if(!focusOn||e.target.closest('.fc,#fplay'))return;
+  fg={x:e.clientX,y:e.clientY,ly:e.clientY,acc:0,mode:null,onRings:!!e.target.closest('#bigwave')};
+  try{$('focus').setPointerCapture(e.pointerId)}catch(x){}
+});
+$('focus').addEventListener('pointermove',e=>{
+  if(!fg)return;const dx=e.clientX-fg.x,dy=e.clientY-fg.y;
+  if(!fg.mode&&Math.hypot(dx,dy)>10){fg.mode=Math.abs(dy)>Math.abs(dx)?'v':'h';fg.ly=e.clientY}
+  if(fg.mode==='v'){fg.acc+=fg.ly-e.clientY;fg.ly=e.clientY;let d=0;
+    while(fg.acc>=10){fg.acc-=10;d++}while(fg.acc<=-10){fg.acc+=10;d--}
+    if(d){setBpm(Math.round(bpm)+d);$('fbpm').firstChild.textContent=Math.round(bpm);if(Math.round(bpm)%5===0)haptic()}}
+});
+$('focus').addEventListener('pointerup',e=>{
+  if(!fg)return;const g=fg;fg=null;const dx=e.clientX-g.x,dy=e.clientY-g.y;
+  if(g.mode==='h'&&Math.abs(dx)>40)fStep(dx<0?1:-1);
+  else if(!g.mode&&g.onRings&&Math.hypot(dx,dy)<12)flip(false);
+});
+$('focus').addEventListener('pointercancel',()=>{fg=null});
+function fStep(d){stepStyle(d);const f=$('fstyle');f.textContent=STY[style].n;f.className='';void f.offsetWidth;f.className=d>0?'in-l':'in-r'}
+document.querySelectorAll('.fc').forEach(b=>b.addEventListener('click',()=>fStep(+b.dataset.d)));
+$('fplay').addEventListener('click',()=>$('play').onclick());
+// swipe up/down on the big BPM number: one BPM per 10 px
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&focusOn)flip(false)});
+$('play').onclick=async()=>{if(longFired){longFired=false;return}
+  initAudio();await resumeAudio();if(playing){playing=false;outro=null;outroReq=false;cntStart=null;tapNum=null;setArmed(false);autoMicOff();ui()}
+  else if($('countin').checked){const t0=ctx.currentTime+.6,p=60/bpm;countIn(t0);startDrums(t0+4*p)}
+  else startDrums(ctx.currentTime+.1)};
+// Count-in: 4-3-2-1 shown in the middle of the beat rings, without sound
+
+function stick(t,v){if(sp('stick',t,v,.75))return;const o=ctx.createOscillator(),g=ctx.createGain(),f=ctx.createBiquadFilter();
+  o.type='triangle';o.frequency.setValueAtTime(v>.8?2100:1700,t);f.type='bandpass';f.frequency.value=2000;f.Q.value=2;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.35*v,t+.002);g.gain.exponentialRampToValueAtTime(.001,t+.05);
+  o.connect(f);f.connect(g);g.connect(bus);o.start(t);o.stop(t+.06)}
+function cntUpdate(){
+  if(cntStart===null||!ctx)return;const k=Math.floor((ctx.currentTime-lat()-cntStart)/(60/bpm)+.002);
+  if(!playing||k>=4){cntStart=null;tapNum=null}
+  else if(k>=0&&k!==cntShown){cntShown=k;tapNum=4-k;ripple()}}
+function countIn(t0){cntStart=t0;cntShown=-1;cntHideAt=performance.now()} // silent count-in: only the numbers and rings
+// Tap tempo: 4 taps set the tempo, the number counts down 4-3-2-1 inside the rings and the
+// beat starts on beat 5, even if you keep tapping. Holding the button down on beat 5 brakes:
+// the beat stops. The outer ring pulses on every tap.
+let clapMode=false,claps=[],lastHit=-1,tapNum=null,tapStartAt=null,tapHeld=false,tapDownAt=0;
+function clapUI(){const b=$('tap');b.textContent='Tap beat';b.style.background='';b.style.color=''}
+function tapFlash(){const b=$('tap');b.classList.remove('fl');void b.offsetWidth;b.classList.add('fl')}
+function tapPulse(){const R=WR[0];R.e=1;R.p=R.p.map(x=>x+1+Math.random()*2)}
+function tapReset(){clapMode=false;claps=[];tapNum=null;tapStartAt=null;clapUI();micUI()}
+function clapHit(t){
+  // a pause of 2.5 s ends the streak; a new streak counts from 1 again
+  if(claps.length&&t-lastHit>2.5)tapReset();
+  const prev=lastHit;lastHit=t;
+  if(tapStartAt!==null)return; // the beat is set: extra taps in this streak are ignored
+  if(!clapMode){clapMode=true;claps=[];cin=[]}
+  claps.push(t);tapNum=5-claps.length;clapUI();micUI();
+  if(claps.length===4){
+    const d=[claps[1]-claps[0],claps[2]-claps[1],claps[3]-claps[2]].sort((x,y)=>x-y);
+    let b=60/d[1];while(b<50)b*=2;while(b>220)b/=2;
+    setBpm(b,true);tapStartAt=t+60/bpm;startDrums(t);clapUI();
+  }
+}
+// clear the number when the beat starts, and end the streak after a pause
+setInterval(()=>{
+  if(!ctx)return;const now=ctx.currentTime;
+  if(tapStartAt!==null&&tapNum!==null&&now-lat()>=tapStartAt)tapNum=null;
+  cntUpdate();
+  if(clapMode&&now-lastHit>2.5)tapReset();
+},40);
+$('tap').addEventListener('pointerup',()=>{tapHeld=false});
+$('tap').addEventListener('pointercancel',()=>{tapHeld=false});
+$('tap').addEventListener('pointerleave',()=>{tapHeld=false});
+$('tap').onpointerdown=async e=>{
+  e.preventDefault();initAudio();await resumeAudio();
+  const t=ctx.currentTime;tapHeld=true;tapDownAt=t;ripple();tapFlash();
+  // brake: a long press on beat 5 stops the beat that was about to start
+  if(tapStartAt!==null&&Math.abs(t-tapStartAt)<.35){
+    setTimeout(()=>{if(tapHeld&&tapDownAt===t&&tapStartAt!==null){playing=false;tapReset();ui();haptic()}},350);
+  }
+  clapHit(t);
+};
+// Bottom bar: each icon opens its panel; tap again, ✕ or outside to close
+function openSheet(k){
+  for(const el of document.querySelectorAll('.sheet'))el.hidden=el.id!=='sh-'+k;
+  for(const b of document.querySelectorAll('.bar button'))b.setAttribute('aria-pressed',String(b.dataset.sh===k));
+  $('scrim').hidden=!k;
+}
+for(const b of document.querySelectorAll('.bar button'))b.onclick=()=>openSheet(b.getAttribute('aria-pressed')==='true'?null:b.dataset.sh);
+for(const x of document.querySelectorAll('.sh-x'))x.onclick=()=>openSheet(null);
+$('scrim').onclick=()=>openSheet(null);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')openSheet(null)});
+
+// Manual tempo: slider, ±1/±5 (hold to repeat), Auto toggles following the guitar
+let manual=false,sliding=false;
+function setBpm(b,exact){bpm=bpm0=Math.max(40,Math.min(220,exact?b:Math.round(b)));haveTempo=true;setManual(true)}
+function setManual(m){manual=m;$('auto').setAttribute('aria-pressed',String(!m));$('auto').textContent=m?'Manuelt':'Auto'}
+const ts=$('tslider');
+// Haptic tick every 5 BPM (Android; iOS Safari doesn't allow vibration from web pages)
+function haptic(){try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}}
+let notch=Math.floor(+ts.value/5);
+function checkNotch(v){const n=Math.floor(v/5);if(n!==notch){notch=n;haptic()}}
+ts.oninput=()=>{sliding=true;setBpm(+ts.value);checkNotch(+ts.value)};
+ts.onchange=()=>{sliding=false};
+$('auto').onclick=()=>{setManual(!manual);if(!manual&&!playing)haveTempo=false};
+for(const btn of document.querySelectorAll('.tb [data-d]')){
+  let rt=null,iv=null;const d=+btn.dataset.d;
+  const go=()=>setBpm(Math.round(bpm)+d);
+  const end=()=>{clearTimeout(rt);clearInterval(iv);rt=iv=null};
+  btn.addEventListener('pointerdown',e=>{e.preventDefault();go();rt=setTimeout(()=>{iv=setInterval(go,90)},400)});
+  for(const ev of ['pointerup','pointerleave','pointercancel'])btn.addEventListener(ev,end);
+  btn.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}});
+}
+
+// Keep the screen on (Wake Lock API)
+let wl=null;
+async function wakeOn(){
+  if(!$('wake').checked||wl)return;
+  if(!('wakeLock' in navigator)){toast('Denne nettleseren kan ikke holde skjermen på. Slå av automatisk skjermlås i telefonens innstillinger mens du spiller.');return}
+  try{wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}catch(e){}
+}
+function wakeOff(){if(wl){wl.release().catch(()=>{});wl=null}}
+$('wake').onchange=e=>{e.target.checked&&(playing||listening)?wakeOn():wakeOff()};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&(playing||listening))wakeOn()});
+$('ana').onchange=async()=>{initAudio();await resumeAudio();if(!playing){const t=ctx.currentTime+.05;kick(t,.9);kick(t+.5,.9)}};
+function stopSub(){const on=$('autostop').checked;$('stopsub').classList.toggle('off',!on);$('stopbars').disabled=!on}
+$('autostop').addEventListener('change',stopSub);
+for(const id of ['fill','cym','autostop','countin','spk','autokey','minor','high']){const el=$(id);
+  try{const v=localStorage.getItem('theband-'+id);if(v!==null)el.checked=v==='1'}catch(e){}
+  el.addEventListener('change',()=>{try{localStorage.setItem('theband-'+id,el.checked?'1':'0')}catch(e){}})}
+stopSub();
+// No accidental zoom: block pinch gestures (double-tap zoom is off via touch-action)
+for(const ev of ['gesturestart','gesturechange','gestureend'])document.addEventListener(ev,e=>e.preventDefault(),{passive:false});
+// how many bars the drums keep going after the guitar stops (remembered)
+let stopBars=1;
+try{const v=+localStorage.getItem('theband-stopbars');if(v>=1&&v<=8)stopBars=v}catch(e){}
+function paintStop(){const el=$('stopbars');el.value=stopBars;el.style.setProperty('--p',(stopBars/8*100)+'%');el.setAttribute('aria-valuetext',stopBars+' takt'+(stopBars>1?'er':''));$('stopsc').querySelectorAll('i').forEach((x,i)=>x.classList.toggle('on',i===stopBars))}
+paintStop();
+// 0 is shown on the scale, but the lowest choice is 1 bar
+$('stopbars').oninput=e=>{stopBars=Math.max(1,+e.target.value);paintStop();try{localStorage.setItem('theband-stopbars',stopBars)}catch(x){}};
+$('vol').oninput=e=>{vol=+e.target.value;if(master)master.gain.value=vol};
+$('sens').oninput=e=>{sens=+e.target.value};
+
+const cells=[];
+// Swipe sideways on the style name (or tap ‹ ›) to change style
+let swipeDir=0,sw=null;
+function stepStyle(d){
+  const keys=Object.keys(STY);let i=keys.indexOf(style);i=(i+d+keys.length)%keys.length;
+  style=keys[i];swipeDir=d;chips();grid();haptic();
+}
+let mwSig='';
+function grid(){
+  const P=STY[style],g=$('grid');
+  const keys=Object.keys(STY),ix=keys.indexOf(style);
+  const head='<button class="ga" data-d="-1" aria-label="Forrige stil">‹</button><b class="'+(swipeDir>0?'in-l':swipeDir<0?'in-r':'')+'">'+P.n+'</b><button class="ga" data-d="1" aria-label="Neste stil">›</button>';
+  swipeDir=0;
+  if(!$('mwheels')){g.innerHTML='<div class="gh" id="ghead">'+head+'</div><div class="itabs" id="itabs"></div><label class="chk ion"><input type="checkbox" id="ion"> <span class="tx" id="ionl"></span></label><div class="wheels" id="mwheels"></div>';tabs()}
+  else $('ghead').innerHTML=head;
+  const L=curLanes(),sig=L.map(x=>x.join(':')).join('|');
+  if(sig!==mwSig){mwSig=sig;WL=L;renderWheels('mwheels')}else WL.forEach(([k])=>paintWheel(k));
+  cells.length=0;for(let i=0;i<16;i++)cells.push([]);
+  curCol=-1;
+}
+try{const e=JSON.parse(localStorage.getItem('theband-egen')||'null');if(e&&typeof e.K==='string')STY.egen=Object.assign({},e,{n:'My Beat'})}catch(x){}
+function chips(){if(!$('styles'))return; // the style list now lives only in the beat field
+  $('styles').innerHTML=Object.entries(STY).map(([k,s])=>'<button data-s="'+k+'" aria-pressed="'+(k===style)+'">'+s.n+'</button>').join('');
+}
+function kits(){$('kits').innerHTML=['ekte','myk','kost','cajon','elektro'].map(k=>[k,KITS[k]]).map(([k,s])=>'<button data-k="'+k+'" aria-pressed="'+(k===kit)+'">'+s.n+'</button>').join('')}
+$('kits').onclick=async e=>{const b=e.target.closest('button');if(!b)return;kit=b.dataset.k;kits();kitInfo();grid();initAudio();await resumeAudio();if(!playing){const t=ctx.currentTime+.05;kick(t,.9);hat(t+.25,.8);snare(t+.5,.9);hat(t+.75,.8)}};
+kits();kitInfo();
+
+// ---- theBand controls: tabs, instruments on/off and volume, bass and synth sounds, how the notes are found
+$('grid').addEventListener('click',e=>{const b=e.target.closest('.itabs button');if(!b)return;inst=b.dataset.i;try{localStorage.setItem('theband-tab',inst)}catch(x){}grid();tabs();haptic()});
+$('grid').addEventListener('change',e=>{if(e.target.id==='ion')setOn(inst,e.target.checked)});
+for(const k of ['d','b','s']){$('on-'+k).checked=ON[k];$('on-'+k).onchange=e=>setOn(k,e.target.checked);
+  $('iv-'+k).value=IVOL[k];$('iv-'+k).oninput=e=>{IVOL[k]=+e.target.value;setIVol();try{localStorage.setItem('theband-ivol',JSON.stringify(IVOL))}catch(x){}}}
+function bkits(){$('bkits').innerHTML=Object.entries(BKITS).map(([k,s])=>'<button data-k="'+k+'" aria-pressed="'+(k===bkit)+'">'+s.n+'</button>').join('');
+  $('skits').innerHTML=Object.entries(SKITS).map(([k,s])=>'<button data-k="'+k+'" aria-pressed="'+(k===skit)+'">'+s.n+'</button>').join('')}
+bkits();
+$('bkits').onclick=async e=>{const b=e.target.closest('button');if(!b)return;bkit=b.dataset.k;try{localStorage.setItem('theband-bkit',bkit)}catch(x){}bkits();
+  initAudio();await resumeAudio();if(!playing){const pre=BKITS[bCurKit()].smp;if(pre)bLoad(pre);setTimeout(()=>{const t=ctx.currentTime+.05,m=bMidi(),s=60/bpm/2;[0,0,7,12].forEach((iv,i)=>bvoice(t+i*s,m+iv,.85,s*.85,false,0))},pre&&BSMP[pre]!=='ok'?600:0)}};
+$('skits').onclick=async e=>{const b=e.target.closest('button');if(!b)return;skit=b.dataset.k;try{localStorage.setItem('theband-skit',skit)}catch(x){}bkits();
+  initAudio();await resumeAudio();if(!playing){const t=ctx.currentTime+.05,K=sCurKit();chordNotes().forEach(m=>svoice(t,m,.8,1.1,K))}};
+function roots(){$('rootsel').innerHTML=NOTE.map((n,i)=>'<button data-r="'+i+'" aria-pressed="'+(i===startRoot)+'">'+n+'</button>').join('')}
+roots();$('rootsel').onclick=e=>{const b=e.target.closest('button');if(!b)return;startRoot=root=+b.dataset.r;rootQ=$('minor').checked?'m':'';rootChanged=true;roots();try{localStorage.setItem('theband-root',startRoot)}catch(x){}haptic()};
+function arps(){const cur=(()=>{try{return localStorage.getItem('theband-arp')||'opp'}catch(e){return 'opp'}})();$('arpdir').innerHTML=[['opp','Opp'],['ned','Ned'],['oppned','Opp og ned'],['tilfeldig','Tilfeldig']].map(([k,n])=>'<button data-a="'+k+'" aria-pressed="'+(k===cur)+'">'+n+'</button>').join('')}
+arps();$('arpdir').onclick=e=>{const b=e.target.closest('button');if(!b)return;try{localStorage.setItem('theband-arp',b.dataset.a)}catch(x){}arps();haptic()};
+const HM=[['laer','Lær runden'],['toneart','Toneart'],['folg','Følg meg']],HH={
+  laer:'Start med mikrofonen: slå an fire ganger og spill akkordrunden din i 4 eller 8 takter. Trommene spiller, mens bass og synth lytter. Etterpå spiller bandet runden i loop, så du kan improvisere fritt oppå. Trykker du play, spiller bandet med en gang, i runden det lærte sist eller i tonearten.',
+  toneart:'Bassen spiller grunntonen i tonearten, og synthen en akkord uten ters som passer både i dur og moll. Ingen tone blir feil, men bandet følger ikke akkordbyttene.',
+  folg:'Bass og synth hører hvilken akkord du spiller og bytter etter. De kommer litt etter deg.'};
+function hmodes(){$('hmode').innerHTML=HM.map(([k,n])=>'<button data-h="'+k+'" aria-pressed="'+(k===hmode)+'">'+n+'</button>').join('');
+  $('roundsel').innerHTML=[4,8].map(b=>'<button data-b="'+b+'" aria-pressed="'+(b===roundBars)+'">'+b+' takter</button>').join('');
+  $('hmhint').textContent=HH[hmode];$('roundrow').hidden=hmode!=='laer';$('autokeyrow').hidden=hmode!=='toneart'}
+hmodes();
+$('hmode').onclick=e=>{const b=e.target.closest('button');if(!b)return;hmode=b.dataset.h;try{localStorage.setItem('theband-hmode',hmode)}catch(x){}
+  hmodes();haptic();learn=null;pendLearn=false;if(playing&&!listening&&hmode!=='folg'&&$('autokey').checked){micAuto=true;start()}};
+$('roundsel').onclick=e=>{const b=e.target.closest('button');if(!b)return;roundBars=+b.dataset.b;try{localStorage.setItem('theband-round',roundBars)}catch(x){}
+  hmodes();haptic();if(playing&&hmode==='laer'){learn=null;pendLearn=true}};
+$('relearn').onclick=()=>{haptic();if(playing){learn=null;pendLearn=true;if(!listening){micAuto=true;start()}toast('Lærer en ny runde fra neste takt.')}else{prog=null;toast('Start med mikrofonen, så lærer bandet en ny runde.')}};
+if($('styles'))$('styles').onclick=e=>{const b=e.target.closest('button');if(!b)return;style=b.dataset.s;chips();grid()};
+// Beat editor: one wheel per drum (16 steps round the ring).
+// Drag round the ring = more/fewer hits spread evenly; tap a dot = toggle; tap the middle = shift one step.
+const LANE_ORDER=['K','S','A','R','H','O','T','V','P','N','D','M','Q','U'],wrot={A:0,K:0,S:0,R:0,H:0,O:0,T:0,M:0,V:0,Q:0,U:0,P:0,N:0,D:0};
+const NAMES={
+  ekte:{K:'Kick',S:'Skarp',R:'Kantslag',H:'Hihat',O:'Åpen hihat',T:'Tamburin',M:'Maracas',V:'Claves',Q:'Conga',U:'Tumba',P:'Cáscara',N:'Bongo',D:'Bongo dyp',I:'Timbal',A:'Clap'},
+  myk:{K:'Kick',S:'Kantslag',R:'Kantslag',H:'Maracas',O:'Tamburin',T:'Tamburin',M:'Maracas',V:'Claves',Q:'Conga',U:'Tumba',P:'Cáscara',N:'Bongo',D:'Bongo dyp',I:'Timbal',A:'Clap'},
+  kost:{K:'Kick',S:'Kost',R:'Kantslag',H:'Sus',O:'Sus',T:'Tamburin',M:'Sus',V:'Claves',Q:'Conga',U:'Tumba',P:'Cáscara',N:'Bongo',D:'Bongo dyp',I:'Timbal',A:'Clap'},
+  elektro:{K:'Kick',S:'Clap',A:'Clap',R:'Kantslag',H:'Hihat',O:'Åpen hihat',T:'Tamburin',M:'Shaker',V:'Claves',Q:'Conga',U:'Tumba',P:'Cáscara',N:'Bongo',D:'Bongo dyp'},
+  cajon:{K:'Bass',S:'Slag',R:'Kantslag',H:'Shaker',O:'Shaker',T:'Tamburin',M:'Shaker',V:'Claves',Q:'Conga',U:'Tumba',P:'Cáscara',N:'Bongo',D:'Bongo dyp',I:'Timbal',A:'Clap'}};
+function laneName(k){return (NAMES[curKit()]||NAMES.ekte)[k]}
+// which wheels show: the drums, the bass or the synth (tabs above the wheels)
+let inst='d';try{const v=localStorage.getItem('theband-tab');if(['d','b','s'].includes(v))inst=v}catch(e){}
+const INAME={d:'Trommer',b:'Bass',s:'Synth'},ION={d:'Trommene spiller',b:'Bassen spiller',s:'Synthen spiller'};
+const BSN={BR:'Grunntone',BF:'Kvint',BO:'Oktav',SP:'Flate',SA:'Arpeggio',SS:'Stikk'};
+function curLanes(){const P=STY[style];if(inst==='b')return BL.map(k=>[k,BSN[k]]);if(inst==='s')return SL.map(k=>[k,BSN[k]]);
+  return LANE_ORDER.filter(k=>typeof P[k]==='string').map(k=>[k,laneName(k)])}
+function tabs(){const b=$('itabs');if(!b)return;
+  b.innerHTML=['d','b','s'].map(k=>'<button data-i="'+k+'" aria-pressed="'+(k===inst)+'" class="'+(ON[k]?'':'off')+'">'+INAME[k]+'</button>').join('');
+  $('ion').checked=ON[inst];$('ionl').textContent=ION[inst];
+  for(const k of ['d','b','s']){const c=$('on-'+k);if(c)c.checked=ON[k]}}
+function setOn(k,v){ON[k]=v;try{localStorage.setItem('theband-on',JSON.stringify(ON))}catch(e){}if(!v&&k==='s'&&ctx)letGo(ctx.currentTime);tabs();haptic()}
+let WL=[];
+const hv=(k,i)=>(k==='H'||k==='M')&&i%2?'g':'x';
+function lane16(k){return (STY[style][k]||'').padEnd(16,'.').slice(0,16)}
+function ensureEgen(){
+  if(style==='egen')return;
+  const P=STY[style],E={n:'My Beat',sw:P.sw||0,nocym:!!P.nocym,half:!!P.half,fill:P.fill,nofill:!!P.nofill,kit:P.kit,pump:!!P.pump,build:!!P.build,bkit:P.bkit,skit:P.skit,blen:P.blen,slen:P.slen};for(const k of [...LANE_ORDER,...BL,...SL])if(typeof P[k]==='string')E[k]=P[k].padEnd(16,'.');
+  STY.egen=E;style='egen';chips();
+}
+function setLane(k,str){ensureEgen();STY.egen[k]=str;try{localStorage.setItem('theband-egen',JSON.stringify(STY.egen))}catch(x){}grid();paintWheel(k);haptic()}
+function wheelSVG(k){
+  let h='';
+  for(let i=0;i<16;i++){const a=i/16*2*Math.PI-Math.PI/2;h+='<circle class="wd'+(i%4===0?' q':'')+'" data-i="'+i+'" cx="'+(50+38*Math.cos(a)).toFixed(1)+'" cy="'+(50+38*Math.sin(a)).toFixed(1)+'" r="4"/>'}
+  return '<svg viewBox="0 0 100 100" data-k="'+k+'" aria-label="'+k+'"><circle cx="50" cy="50" r="38" class="wr"/>'+h+'<circle cx="50" cy="50" r="19" class="wc"/><text x="50" y="55" class="wt"></text></svg>';
+}
+function paintWheel(k){
+  const s=lane16(k);
+  for(const sv of document.querySelectorAll('.wheels svg[data-k="'+k+'"]')){let n=0;
+    sv.querySelectorAll('.wd').forEach((d,i)=>{const v=at(s,i);if(v)n++;d.classList.toggle('on',!!v);d.setAttribute('r',v?(v>=.8?6.5:5):3.5)});
+    sv.querySelector('.wt').textContent=n}
+}
+function renderWheels(id){$(id).innerHTML=WL.map(([k,n])=>'<div class="wh" data-w="'+k+'">'+wheelSVG(k)+'<button class="mu" data-m="'+k+'" aria-pressed="false" aria-label="Demp '+n+'"><svg class="on" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg><svg class="off" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg><span>'+n+'</span></button></div>').join('');WL.forEach(([k])=>paintWheel(k));paintMute()}
+// Mute per drum (K = kick, S = snare/rim/fills, H = hats/tambourine/shaker/cymbal), remembered
+let muted={A:false,K:false,S:false,R:false,H:false,O:false,T:false,M:false,V:false,Q:false,U:false,P:false,N:false,D:false};
+try{Object.assign(muted,JSON.parse(localStorage.getItem('theband-mute')||'{}'))}catch(x){}
+function paintMute(){for(const [k] of WL){const b=document.querySelector('.mu[data-m="'+k+'"]');if(!b)continue;b.setAttribute('aria-pressed',String(!!muted[k]));b.closest('.wh').classList.toggle('m',!!muted[k]);if(muted[k])b.closest('.wh').querySelectorAll('.wd.now').forEach(d=>d.classList.remove('now'))}}
+$('grid').addEventListener('click',e=>{const b=e.target.closest('.mu');if(!b)return;const k=b.dataset.m;muted[k]=!muted[k];
+  try{localStorage.setItem('theband-mute',JSON.stringify(muted))}catch(x){}paintMute();haptic()});
+function density(k,dir){
+  const s=lane16(k);let n=0;for(const c of s)if(VEL[c])n++;
+  const m=Math.max(0,Math.min(16,n+dir));if(m===n)return;
+  let out='';for(let i=0;i<16;i++){const j=(i-wrot[k]+16)%16;out+=(j*m)%16<m?hv(k,i):'.'}
+  setLane(k,out);
+}
+let drag=null;
+function wDown(e){
+  const sv=e.target.closest('svg[data-k]');if(!sv)return;e.preventDefault();sv.setPointerCapture(e.pointerId);
+  const r=sv.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+  drag={k:sv.dataset.k,sv,cx,cy,sc:r.width/100,x0:e.clientX,y0:e.clientY,a:Math.atan2(e.clientY-cy,e.clientX-cx),acc:0,moved:false};
+}
+// Drag up = more hits, drag down = fewer (one hit per 14 px)
+function wMove(e){
+  if(!drag)return;
+  if(!drag.moved&&Math.abs(e.clientY-drag.y0)>6){drag.moved=true;drag.ly=e.clientY}
+  if(!drag.moved)return;
+  drag.acc+=drag.ly-e.clientY;drag.ly=e.clientY;
+  while(drag.acc>=14){drag.acc-=14;density(drag.k,1)}
+  while(drag.acc<=-14){drag.acc+=14;density(drag.k,-1)}
+}
+function endDrag(e){
+  if(!drag)return;const g=drag;drag=null;if(g.moved)return;
+  const dx=e.clientX-g.cx,dy=e.clientY-g.cy,dist=Math.hypot(dx,dy)/g.sc,s=lane16(g.k);
+  if(dist<22){wrot[g.k]=(wrot[g.k]+1)%16;setLane(g.k,s[15]+s.slice(0,15));return}
+  let i=Math.round((Math.atan2(dy,dx)+Math.PI/2)/(2*Math.PI)*16);i=((i%16)+16)%16;
+  setLane(g.k,s.slice(0,i)+(VEL[s[i]]?'.':hv(g.k,i))+s.slice(i+1));
+}
+$('grid').addEventListener('click',e=>{const a=e.target.closest('.ga');if(a)stepStyle(+a.dataset.d)});
+$('grid').addEventListener('pointerdown',e=>{if(e.target.closest('#ghead')&&!e.target.closest('.ga'))sw={x:e.clientX,y:e.clientY}});
+$('grid').addEventListener('pointerup',e=>{if(!sw)return;const dx=e.clientX-sw.x,dy=e.clientY-sw.y;sw=null;
+  if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy))stepStyle(dx<0?1:-1)});
+$('grid').addEventListener('pointercancel',()=>{sw=null});
+for(const el of [$('grid')]){
+  el.addEventListener('pointerdown',e=>{if(e.target.closest('.wheels svg[data-k]'))wDown(e)});
+  el.addEventListener('pointermove',wMove);el.addEventListener('pointerup',endDrag);
+  el.addEventListener('pointercancel',()=>{drag=null});
+}
+chips();grid();
+
+// Home-screen apps keep an old copy of the page: look for a newer version and load it
+const APPV=1;
+async function checkUpdate(){
+  try{const ac=new AbortController();setTimeout(()=>ac.abort(),6000);const r=await fetch('./?nocache='+Date.now(),{cache:'no-store',signal:ac.signal});const t=await r.text();
+    const m=t.match(/const APPV=(\d+);/);
+    // jump to the new version at most once per version and minute, so a slow or out-of-step
+    // server can never send the page into a reload loop (that shows as a white screen)
+    if(m&&+m[1]>APPV&&!playing&&!listening){let k='';try{k=sessionStorage.getItem('theband-upd')||''}catch(e){}
+      const [v,at]=k.split(':');if(v===m[1]&&Date.now()-(+at||0)<60000)return;
+      try{sessionStorage.setItem('theband-upd',m[1]+':'+Date.now())}catch(e){}
+      location.replace('./?v='+m[1])}
+  }catch(e){}
+}
+checkUpdate();
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
+
+let wdT=0;
+function frame(){
+  $('bpm').textContent=Math.round(bpm);
+  if(!sliding&&+ts.value!==Math.round(bpm))ts.value=Math.round(bpm);
+  const nowp=performance.now();
+  // the phone can stop the sound (a call, another app): try to start it again; if that fails, show play again
+  if(playing&&ctx&&ctx.state!=='running'){if(!wdT){wdT=nowp;ctx.resume().catch(()=>{})}
+    else if(nowp-wdT>2500){wdT=0;playing=false;outro=null;outroReq=false;setArmed(false);autoMicOff();ui();toast('Telefonen stoppet lyden. Trykk play for å starte igjen.')}}
+  else wdT=0;
+  drawGtr(nowp);
+  const db=10*Math.log10(level+1e-10);
+  $('lvl').style.width=Math.max(0,Math.min(100,(db+60)/60*100))+'%';
+  if(listening&&!playing&&!clapMode)say(heard?'Lytter … hørte '+heard+' anslag'+(onsets.length>=4?' – finner takten …':''):'Lytter … spill 4–6 tydelige anslag på slagene.');
+  if(ctx&&playing){
+    const t=ctx.currentTime-lat();let col=-1;
+    for(const [vt,s] of vis)if(vt<=t)col=s;
+    if(col!==curCol){
+      if(curCol>=0)cells[curCol].forEach(c=>c.classList.remove('now'));
+      if(col>=0){cells[col].forEach(c=>c.classList.add('now'));if(col%4===0)bFlash=nowp}
+      for(const d of document.querySelectorAll('.wheels .wd.now'))d.classList.remove('now');
+      if(col>=0)for(const d of document.querySelectorAll('.wheels .wh:not(.m) .wd[data-i="'+col+'"]'))d.classList.add('now');
+      curCol=col;
+    }
+  }else if(curCol>=0){for(const d of document.querySelectorAll('.wheels .wd.now'))d.classList.remove('now');curCol=-1}
+  drawWave();
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
