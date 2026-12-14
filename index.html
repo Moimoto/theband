@@ -371,7 +371,7 @@ html.noscroll::-webkit-scrollbar,html.noscroll body::-webkit-scrollbar{display:n
     <li><b>Innstillinger:</b> Volum, mikrofon og skjerm.</li>
     <li>Bandet prøver å spille videre når skjermen er av, men iPhone kan stoppe det. La «Hold skjermen på» stå på for å være sikker.</li>
   </ul>
-  <p style="font-size:13px;opacity:.6;margin:16px 0 0">v. 0.006</p>
+  <p style="font-size:13px;opacity:.6;margin:16px 0 0">v. 0.007</p>
 </div>
 </section>
 <nav class="bar" aria-label="Meny"><button data-sh="stil" aria-pressed="false" aria-label="Spilling"><svg viewBox="0 0 24 24"><ellipse cx="6" cy="18" rx="2.8" ry="2.3" fill="currentColor"/><ellipse cx="17" cy="16" rx="2.8" ry="2.3" fill="currentColor"/><path d="M8.7 18V6l11-2.5V16"/></svg><span>Spilling</span></button><button data-sh="lyd" aria-pressed="false" aria-label="Lyd"><svg viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg><span>Lyd</span></button><button data-sh="inst" aria-pressed="false" aria-label="Innstillinger"><svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span>Innstillinger</span></button><button data-sh="hjelp" aria-pressed="false" aria-label="Hjelp"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.6v.6"/><circle cx="12" cy="17.3" r=".6" fill="currentColor"/></svg><span>Hjelp</span></button></nav>
@@ -910,31 +910,37 @@ let ripAt=-1e9,ripPh=[0,0,0];function ripple(){ripAt=performance.now();ripPh=rip
 function renderRings(cv,S,endA=0,all=false,H=S){
   if(!cv)return;if(!all)H=S;const rt=(performance.now()-ripAt)/1000;const dpr=window.devicePixelRatio||1,px=Math.round(S*dpr),py=Math.round(H*dpr);
   if(cv.width!==px||cv.height!==py){cv.width=px;cv.height=py}
-  const g=cv.getContext('2d'),k=S/136,cx=S/2,cy=H/2;g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,S,H);
-  if(tapNum!==null&&tapNum>=1&&tapNum<=4){
+  const g=cv.getContext('2d'),cx=S/2,cy=H/2;g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,S,H);
+  const sp=all?Math.max(0,Math.min(1,fspNow())):0,gap=H/3,scf=Math.min(.62,gap*.8/(.84*S)),scl=1+(scf-1)*sp;
+  const k=S/136,kc=k*(sp>0?scl:1); // the countdown takes the size of the middle set
+  const cdOn=tapNum!==null&&tapNum>=1&&tapNum<=4;
+  if(cdOn&&sp>0){const S0=S;S=S*scl;drawOuter(S0,scl)} // the top and bottom sets keep playing around the countdown
+  if(cdOn){
     // the new ring shows at once, together with the number; the previous one fades out quickly from the same moment
     const n=4-tapNum,CD=[WR[2],WR[1],WR[0],{r:.43,w:3,c:'#4cc26e'}],pa=n>0?Math.max(0,1-rt/.05):0;
-    const ring=(R,al)=>{if(al<=0)return;g.beginPath();g.arc(cx,cy,S*R.r,0,Math.PI*2);g.lineWidth=R.w*Math.max(1,k*.8);g.strokeStyle=R.c;g.globalAlpha=.55*al;g.stroke()};
+    const ring=(R,al)=>{if(al<=0)return;g.beginPath();g.arc(cx,cy,S*R.r,0,Math.PI*2);g.lineWidth=R.w*Math.max(1,kc*.8);g.strokeStyle=R.c;g.globalAlpha=.55*al;g.stroke()};
     ring(CD[Math.max(0,n-1)],pa);ring(CD[n],1);g.globalAlpha=1;
-    g.fillStyle='#fff';g.font='800 '+Math.round(30*k)+'px Archivo,system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(String(tapNum),cx,cy+k);return}
+    g.fillStyle='#fff';g.font='800 '+Math.round(30*kc)+'px Archivo,system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(String(tapNum),cx,cy+kc);return}
   // play with count-in: before the first number the rings fade out one by one, outermost first
   const hd=cntStart!==null&&tapNum===null?(performance.now()-cntHideAt)/1000:-1;
-  const set=(Rs,x0,y0,sc,al)=>{if(al<=0)return;for(let i=0;i<Rs.length;i++){const R=Rs[i];
+  const set=mkSet(g,S,k,hd);
+  function drawOuter(S0,sc){const st=mkSet(g,S0,S0/136*sc,-1);
+    st(WRS.d,cx,cy-gap*sp,sc,ON.d?1:.35);st(WRS.s,cx,cy+gap*sp,sc*(.55+.45*Math.min(1,sp*1.3)),Math.min(1,sp*1.3)*(ON.s?1:.35))}
+  function mkSet(g,S,k,hd){return (Rs,x0,y0,sc,al)=>{if(al<=0)return;for(let i=0;i<Rs.length;i++){const R=Rs[i];
     const hf=hd<0?1:Math.max(0,Math.min(1,1-(hd-i*.04)/.1)),he=hf*hf*(3-2*hf);if(he<=0)continue;
     const base=S*sc/2*R.r*2*(.93+.07*he),amp=base*R.a*R.e;
     g.beginPath();
     for(let n=0;n<=120;n++){const th=n/120*Math.PI*2;
       const r=base*(1+.24*R.e)+amp*(.55*Math.sin(3*th+R.p[0])+.3*Math.sin(5*th+R.p[1])+.15*Math.sin(8*th+R.p[2]));
       const x=x0+r*Math.cos(th),y=y0+r*Math.sin(th);n?g.lineTo(x,y):g.moveTo(x,y)}
-    g.closePath();g.lineWidth=R.w*Math.max(1,k*.8*Math.max(.6,sc));g.strokeStyle=R.c;g.globalAlpha=(.55+.45*Math.min(1,R.e*1.5))*he*al;g.stroke();
-  }};
+    g.closePath();g.lineWidth=R.w*Math.max(1,S/136*.8*Math.max(.6,sc));g.strokeStyle=R.c;g.globalAlpha=(.55+.45*Math.min(1,R.e*1.5))*he*al;g.stroke();
+  }}}
   // theBand's big view: drums, bass and synth under each other. They grow out of one set in the middle
   // (sp = 0) and glide to their places (sp = 1): the drums rise, the synth sinks, the bass swells out in the middle.
-  const sp=all?Math.max(0,Math.min(1,fspNow())):0;let my=cy;
-  if(sp>0){const gap=H/3,scf=Math.min(.62,gap*.8/(.84*S)),scl=1+(scf-1)*sp;
-    const L=[['d',cy-gap*sp,1],['b',cy,Math.min(1,sp*1.6)],['s',cy+gap*sp,Math.min(1,sp*1.3)]];
-    for(const [q,y,al] of L)set(WRS[q],cx,y,q==='d'?scl:scl*(.55+.45*al),al*(ON[q]?1:.35));
-    if(hd<0){const lx=cx-S*scf*.38-8*k*.5;g.fillStyle='#fff';g.font='700 '+Math.round(Math.max(11,5*k))+'px Archivo,system-ui,sans-serif';g.textAlign='right';g.textBaseline='middle';
+  let my=cy;
+  if(sp>0){const L=[['d',cy-gap*sp,1],['b',cy,Math.min(1,sp*1.6)],['s',cy+gap*sp,Math.min(1,sp*1.3)]];
+    drawOuter(S,scl);set(WRS.b,cx,cy,scl*(.55+.45*L[1][2]),L[1][2]*(ON.b?1:.35));
+    {const lx=cx-S*scf*.38-4*S/136;g.fillStyle='#fff';g.font='700 '+Math.round(Math.max(11,5*S/136))+'px Archivo,system-ui,sans-serif';g.textAlign='right';g.textBaseline='middle';
       for(const [q,y] of L){g.globalAlpha=.6*Math.max(0,(sp-.6)/.4);g.fillText(({d:'TROMMER',b:'BASS',s:'SYNTH'})[q],lx,y)}g.globalAlpha=1}}
   else set(WRS[inst==='a'?'d':inst],cx,cy,1,1);
   g.globalAlpha=1;
@@ -1702,7 +1708,7 @@ for(const el of [$('grid')]){
 chips();grid();
 
 // Home-screen apps keep an old copy of the page: look for a newer version and load it
-const APPV=6;
+const APPV=7;
 async function checkUpdate(){
   try{const ac=new AbortController();setTimeout(()=>ac.abort(),6000);const r=await fetch('./?nocache='+Date.now(),{cache:'no-store',signal:ac.signal});const t=await r.text();
     const m=t.match(/const APPV=(\d+);/);
