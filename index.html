@@ -208,7 +208,7 @@ main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 #focus.mic{--wy:37%}
 html.noscroll,html.noscroll body{overflow:hidden;overscroll-behavior:none;scrollbar-width:none}
 html.noscroll::-webkit-scrollbar,html.noscroll body::-webkit-scrollbar{display:none}#focus.on{pointer-events:auto}
-#focus::before{content:'';position:absolute;inset:0;background:radial-gradient(120% 90% at 50% var(--wy),#24130e 0%,#120806 45%,#030205 100%);opacity:0;transition:opacity .15s ease-out}
+#focus::before{content:'';position:absolute;inset:0;background:radial-gradient(120% 90% at 50% var(--wy),var(--g1,#24130e) 0%,var(--g2,#120806) 45%,var(--g3,#030205) 100%);opacity:0;transition:opacity .15s ease-out}
 #focus.on::before{opacity:1}
 #focus:not(.on)::before{transition:opacity .3s ease .3s}
 #focus #bigwave{z-index:1}
@@ -342,7 +342,7 @@ html.noscroll::-webkit-scrollbar,html.noscroll body::-webkit-scrollbar{display:n
   <h3>Stil og egne mønstre</h3>
   <ul>
     <li>Bytt stil med pilene ‹ › eller ved å sveipe sideveis på stilnavnet. Stilen gjelder hele bandet.</li>
-    <li>Sveip sidelengs på navnet øverst (eller trykk på det) for å gå rundt mellom theBand, Trommis, Bassa og Synthic. theBand viser hjulene til alle instrumentene som er på. Trommis, Bassa og Synthic viser ett instrument, med en bryter som slår det av eller på.</li>
+    <li>Sveip sidelengs på navnet øverst (eller trykk på det) for å gå rundt mellom theBand, Trommis, Bassa og Synthic. theBand viser hjulene til alle instrumentene som er på, og ringene viser trommer (ytterst), bass og synth (innerst). Trommis, Bassa og Synthic viser ett instrument, med en bryter som slår det av eller på.</li>
     <li>Hvert hjul er én lyd, og prikkene er slagene. Dra opp på et hjul for flere slag og ned for færre. Trykk på en prikk for å slå den av eller på. Trykk i midten for å flytte slagene ett steg.</li>
     <li><b>Bass:</b> grunntone, kvint og oktav. Stilene spiller grunntonen i en egen rytme som går sammen med basstromma, og oktaver i disco og funk.</li>
     <li>Hjul uten slag vises ikke. Knappene under hjulene, for eksempel «+ Kvint», legger dem til. Drar du et hjul ned til null slag, forsvinner det.</li>
@@ -367,7 +367,7 @@ html.noscroll::-webkit-scrollbar,html.noscroll body::-webkit-scrollbar{display:n
     <li><b>Innstillinger:</b> Volum, mikrofon og skjerm.</li>
     <li>Bandet prøver å spille videre når skjermen er av, men iPhone kan stoppe det. La «Hold skjermen på» stå på for å være sikker.</li>
   </ul>
-  <p style="font-size:13px;opacity:.6;margin:16px 0 0">v. 0.003</p>
+  <p style="font-size:13px;opacity:.6;margin:16px 0 0">v. 0.004</p>
 </div>
 </section>
 <nav class="bar" aria-label="Meny"><button data-sh="stil" aria-pressed="false" aria-label="Spilling"><svg viewBox="0 0 24 24"><ellipse cx="6" cy="18" rx="2.8" ry="2.3" fill="currentColor"/><ellipse cx="17" cy="16" rx="2.8" ry="2.3" fill="currentColor"/><path d="M8.7 18V6l11-2.5V16"/></svg><span>Spilling</span></button><button data-sh="lyd" aria-pressed="false" aria-label="Lyd"><svg viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg><span>Lyd</span></button><button data-sh="inst" aria-pressed="false" aria-label="Innstillinger"><svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span>Innstillinger</span></button><button data-sh="hjelp" aria-pressed="false" aria-label="Hjelp"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.6v.6"/><circle cx="12" cy="17.3" r=".6" fill="currentColor"/></svg><span>Hjelp</span></button></nav>
@@ -753,7 +753,7 @@ function synthHit(k,t,v,dur){const K=sCurKit();
   if(k==='SP'){letGo(t);held=chordNotes().map((m,x)=>svoice(t,m-(x===3?12:0),j(v)*.75,dur,K));heldRoot=root+rootQ}
   else if(k==='SS')chordNotes().forEach(m=>svoice(t,m,j(v)*.8,dur,K));
   else svoice(t,arpNote()+12,j(v)*1.05,dur,K==='flate'||K==='strykere'?'pluck':K);
-  if(!ON.d)wev(k==='SP'?1:2,t,v*.7)}
+  wevS(k,t,v*.7)}
 function bandPlay(i,t){
   const P=STY[style],sp=60/bpm/(P.half?2:4);
   if(i===0)arpI=0;
@@ -762,7 +762,7 @@ function bandPlay(i,t){
   if($('fill').checked&&!P.nofill&&bar%8===7&&i>=12)return; // bass and synth rest while the drums play their break
   if(ON.b){const ns=BL.filter(k=>!muted[k]&&VEL[(P[k]||'')[i]]);
     if(ns.length){const dur=Math.min(8*60/bpm,bStepsTo(P,i)*sp*(P.blen||.9)),soft=ns.length>1?.75:1;
-      for(const k of ns){const c=P[k][i];bvoice(t,bMidi()+BIV[k],j(VEL[c]*soft),dur,c==='g',0);if(!ON.d)wev(0,t,VEL[c]*.8)}}}
+      for(const k of ns){const c=P[k][i];bvoice(t,bMidi()+BIV[k],j(VEL[c]*soft),dur,c==='g',0);wevB(k,t,VEL[c]*.8)}}}
   if(ON.s){
     if(held.length&&heldRoot!==root+rootQ&&!muted.SP&&/[Xx]/.test(P.SP||'')){const d=stepsIn(P.SP,i)*sp*(P.slen||1);synthHit('SP',t,.7,Math.min(8*60/bpm,d))}
     for(const k of SL){if(muted[k])continue;const c=(P[k]||'')[i];if(!VEL[c])continue;
@@ -781,7 +781,12 @@ const at=(s,i)=>VEL[(s||'')[i]]||0;
 // ripples on each hit and settles back into a plain circle when nothing plays
 const WR=[{r:.34,w:3,c:'#ff8a2b',d:.26,a:.22},{r:.25,w:2.2,c:'#f4ece4',d:.18,a:.26},{r:.16,w:1.6,c:'rgba(244,236,228,.55)',d:.1,a:.3}];
 const wq=[];for(const R of WR){R.e=0;R.p=[Math.random()*6,Math.random()*6,Math.random()*6]}
-function wev(k,t,v){wq.push([k,t,v]);if(wq.length>96)wq.shift()}
+// The rings: in theBand the outer one is the drums, the middle one the bass and the inner one the synth.
+// In Trommis kick, snare and hats; in Bassa root, fifth and octave; in Synthic pad, arpeggio and stab.
+function wpush(k,t,v){wq.push([k,t,v]);if(wq.length>96)wq.shift()}
+function wev(k,t,v){if(inst==='a')wpush(0,t,v);else if(inst==='d')wpush(k,t,v)}
+function wevB(k,t,v){if(inst==='a')wpush(1,t,v);else if(inst==='b')wpush(k==='BF'?1:k==='BO'?2:0,t,v)}
+function wevS(k,t,v){if(inst==='a')wpush(2,t,v);else if(inst==='s')wpush(k==='SP'?0:k==='SA'?1:2,t,v)}
 let wlast=0,focusOn=false;
 // Focus view: tap the rings to open a big, simple view; tap again to go back.
 // The big rings grow out of the small ones (FLIP animation) and shrink back into them.
@@ -1578,6 +1583,8 @@ function tabs(){const c=$('ion');if(!c)return;const a=inst==='a';c.closest('.ion
   for(const k of ['d','b','s']){const c=$('on-'+k);if(c)c.checked=ON[k]}}
 function setOn(k,v){ON[k]=v;try{localStorage.setItem('theband-on',JSON.stringify(ON))}catch(e){}if(!v&&k==='s'&&ctx)letGo(ctx.currentTime);tabs();if(inst==='a'&&$('mwheels'))grid();haptic()}
 // ---- the app name at the top: swipe sideways to go round theBand, Trommis, Bassa and Synthic, without end
+const VG=[['#24130e','#120806','#030205'],['#170d22','#0b0612','#030205'],['#0d1f15','#07120c','#020403'],['#0e1733','#070b1c','#020307']];
+function vcol(i){const s=document.documentElement.style;VG[i].forEach((c,j)=>s.setProperty('--g'+(j+1),c))}
 const VIEWS=['a','d','b','s'],VNAME=['theBand','Trommis','Bassa','Synthic'],VBG=['#060302','#050308','#030604','#03040a'];
 let vpos=Math.max(0,VIEWS.indexOf(inst)); // where the carousel stands; whole numbers are the apps, wrapping round
 const vmod=i=>((i%4)+4)%4;
@@ -1596,7 +1603,7 @@ function vgo(d){ // settle on the next (d=1) or previous (d=-1) app, or back (d=
   if(d)haptic();
 }
 function setView(v){inst=v;try{localStorage.setItem('theband-tab',v)}catch(x){}
-  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=VBG[VIEWS.indexOf(v)];document.title=VNAME[VIEWS.indexOf(v)];grid();tabs()}
+  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=VBG[VIEWS.indexOf(v)];vcol(VIEWS.indexOf(v));document.title=VNAME[VIEWS.indexOf(v)];grid();tabs()}
 {let sx=null,sy=0,st=0,dragging=false;const el=$('appsw');
   el.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY;st=performance.now();dragging=false;try{el.setPointerCapture(e.pointerId)}catch(x){}});
   el.addEventListener('pointermove',e=>{if(sx===null)return;const dx=e.clientX-sx,dy=e.clientY-sy;
@@ -1607,7 +1614,7 @@ function setView(v){inst=v;try{localStorage.setItem('theband-tab',v)}catch(x){}
     vgo(Math.abs(dx)>w*.22||(fast&&Math.abs(dx)>20)?(dx<0?1:-1):0)};
   el.addEventListener('pointerup',end);el.addEventListener('pointercancel',()=>{if(sx!==null){sx=null;vgo(0)}});
   addEventListener('resize',()=>vpaint(0));
-  vpaint(0);{const m=document.querySelector('meta[name=theme-color]');if(m)m.content=VBG[vpos]}}
+  vpaint(0);vcol(vpos);{const m=document.querySelector('meta[name=theme-color]');if(m)m.content=VBG[vpos]}}
 let WL=[];
 const hv=(k,i)=>(k==='H'||k==='M')&&i%2?'g':'x';
 function lane16(k){return (STY[style][k]||'').padEnd(16,'.').slice(0,16)}
@@ -1677,7 +1684,7 @@ for(const el of [$('grid')]){
 chips();grid();
 
 // Home-screen apps keep an old copy of the page: look for a newer version and load it
-const APPV=3;
+const APPV=4;
 async function checkUpdate(){
   try{const ac=new AbortController();setTimeout(()=>ac.abort(),6000);const r=await fetch('./?nocache='+Date.now(),{cache:'no-store',signal:ac.signal});const t=await r.text();
     const m=t.match(/const APPV=(\d+);/);
