@@ -346,7 +346,7 @@ html.noscroll::-webkit-scrollbar,html.noscroll body::-webkit-scrollbar{display:n
   <h3>Stil og egne mønstre</h3>
   <ul>
     <li>Bytt stil med pilene ‹ › eller ved å sveipe sideveis på stilnavnet. Stilen gjelder hele bandet.</li>
-    <li>Sveip sidelengs på navnet øverst (eller trykk på det) for å gå rundt mellom theBand, Trommis, Bassa og Synthic. theBand viser hjulene til alle instrumentene som er på, og den store visningen har tre sett med ringer under hverandre: trommer, bass og synth. Trommis, Bassa og Synthic viser ett instrument. Instrumentene slår du av og på under Lyd.</li>
+    <li>Sveip sidelengs på navnet øverst (eller trykk på det) for å gå rundt mellom theBand, Trommis, Bassa og Synthic. theBand viser hjulene til alle instrumentene som er på, og den store visningen har trommene øverst i vanlig størrelse, og bass og synth mindre ved siden av hverandre under. Trommis, Bassa og Synthic viser ett instrument. Instrumentene slår du av og på under Lyd.</li>
     <li>Hvert hjul er én lyd, og prikkene er slagene. Dra opp på et hjul for flere slag og ned for færre. Trykk på en prikk for å slå den av eller på. Trykk i midten for å flytte slagene ett steg.</li>
     <li><b>Bass:</b> grunntone, kvint og oktav. Stilene spiller grunntonen i en egen rytme som går sammen med basstromma, og oktaver i disco og funk.</li>
     <li>Hjul uten slag vises ikke. Knappene under hjulene, for eksempel «+ Kvint», legger dem til. Drar du et hjul ned til null slag, forsvinner det.</li>
@@ -371,7 +371,7 @@ html.noscroll::-webkit-scrollbar,html.noscroll body::-webkit-scrollbar{display:n
     <li><b>Innstillinger:</b> Volum, mikrofon og skjerm.</li>
     <li>Bandet prøver å spille videre når skjermen er av, men iPhone kan stoppe det. La «Hold skjermen på» stå på for å være sikker.</li>
   </ul>
-  <p style="font-size:13px;opacity:.6;margin:16px 0 0">v. 0.009</p>
+  <p style="font-size:13px;opacity:.6;margin:16px 0 0">v. 0.010</p>
 </div>
 </section>
 <nav class="bar" aria-label="Meny"><button data-sh="stil" aria-pressed="false" aria-label="Spilling"><svg viewBox="0 0 24 24"><ellipse cx="6" cy="18" rx="2.8" ry="2.3" fill="currentColor"/><ellipse cx="17" cy="16" rx="2.8" ry="2.3" fill="currentColor"/><path d="M8.7 18V6l11-2.5V16"/></svg><span>Spilling</span></button><button data-sh="lyd" aria-pressed="false" aria-label="Lyd"><svg viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg><span>Lyd</span></button><button data-sh="inst" aria-pressed="false" aria-label="Innstillinger"><svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span>Innstillinger</span></button><button data-sh="hjelp" aria-pressed="false" aria-label="Hjelp"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.6v.6"/><circle cx="12" cy="17.3" r=".6" fill="currentColor"/></svg><span>Hjelp</span></button></nav>
@@ -911,44 +911,43 @@ function renderRings(cv,S,endA=0,all=false,H=S){
   if(!cv)return;if(!all)H=S;const rt=(performance.now()-ripAt)/1000;const dpr=window.devicePixelRatio||1,px=Math.round(S*dpr),py=Math.round(H*dpr);
   if(cv.width!==px||cv.height!==py){cv.width=px;cv.height=py}
   const g=cv.getContext('2d'),cx=S/2,cy=H/2;g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,S,H);
-  const sp=all?Math.max(0,Math.min(1,fspNow())):0,gap=H/3,scf=Math.min(.62,gap*.8/(.84*S)),scl=1+(scf-1)*sp;
-  const k=S/136,kc=k*(sp>0?scl:1); // the countdown takes the size of the middle set
-  const cdOn=tapNum!==null&&tapNum>=1&&tapNum<=4;
-  if(cdOn&&sp>0){const S0=S;S=S*scl;drawOuter(S0,scl)} // the top and bottom sets keep playing around the countdown
-  if(cdOn){
-    // the new ring shows at once, together with the number; the previous one fades out quickly from the same moment
-    const n=4-tapNum,CD=[WR[2],WR[1],WR[0],{r:.43,w:3,c:'#4cc26e'}],pa=n>0?Math.max(0,1-rt/.05):0;
-    const ring=(R,al)=>{if(al<=0)return;g.beginPath();g.arc(cx,cy,S*R.r,0,Math.PI*2);g.lineWidth=R.w*Math.max(1,kc*.8);g.strokeStyle=R.c;g.globalAlpha=.55*al;g.stroke()};
-    ring(CD[Math.max(0,n-1)],pa);ring(CD[n],1);g.globalAlpha=1;
-    g.fillStyle='#fff';g.font='800 '+Math.round(30*kc)+'px Archivo,system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(String(tapNum),cx,cy+kc);return}
-  // play with count-in: before the first number the rings fade out one by one, outermost first
+  // theBand's big view: the drums at the top in their usual size, bass and synth smaller side by side below.
+  // They grow out of one set in the middle (sp = 0) and glide to their places (sp = 1).
+  const sp=all?Math.max(0,Math.min(1,fspNow())):0,D=.84*S; // D: height of a set at full size, swell included
+  const scD=Math.min(1,H/(D*1.45)),scB=Math.min(.46,Math.max(.25,(H-D*scD-14)/D)),tot=D*scD+14+D*scB,top=(H-tot)/2;
+  const yD=top+D*scD/2,yB=top+D*scD+14+D*scB/2,lerp=(a,b)=>a+(b-a)*sp;
+  const dX=cx,dY=lerp(cy,yD),dS=lerp(1,scD),k0=S/136,k=k0*dS; // the drums carry the countdown, the chord and the stop sign
+  const ring=(R,al,y)=>{if(al<=0)return;g.beginPath();g.arc(dX,y,S*dS*R.r,0,Math.PI*2);g.lineWidth=R.w*Math.max(1,k*.8);g.strokeStyle=R.c;g.globalAlpha=.55*al;g.stroke()};
+  // play with count-in: before the first number the drum rings fade out one by one, outermost first
   const hd=cntStart!==null&&tapNum===null?(performance.now()-cntHideAt)/1000:-1;
-  const set=mkSet(g,S,k,hd);
-  function drawOuter(S0,sc){const st=mkSet(g,S0,S0/136*sc,-1);
-    st(WRS.d,cx,cy-gap*sp,sc,ON.d?1:.35);st(WRS.s,cx,cy+gap*sp,sc*(.55+.45*Math.min(1,sp*1.3)),Math.min(1,sp*1.3)*(ON.s?1:.35))}
-  function mkSet(g,S,k,hd){return (Rs,x0,y0,sc,al)=>{if(al<=0)return;for(let i=0;i<Rs.length;i++){const R=Rs[i];
+  const mkSet=(hd)=>(Rs,x0,y0,sc,al)=>{if(al<=0)return;for(let i=0;i<Rs.length;i++){const R=Rs[i];
     const hf=hd<0?1:Math.max(0,Math.min(1,1-(hd-i*.04)/.1)),he=hf*hf*(3-2*hf);if(he<=0)continue;
-    const base=S*sc/2*R.r*2*(.93+.07*he),amp=base*R.a*R.e;
+    const base=S*sc*R.r*(.93+.07*he),amp=base*R.a*R.e;
     g.beginPath();
     for(let n=0;n<=120;n++){const th=n/120*Math.PI*2;
       const r=base*(1+.24*R.e)+amp*(.55*Math.sin(3*th+R.p[0])+.3*Math.sin(5*th+R.p[1])+.15*Math.sin(8*th+R.p[2]));
       const x=x0+r*Math.cos(th),y=y0+r*Math.sin(th);n?g.lineTo(x,y):g.moveTo(x,y)}
-    g.closePath();g.lineWidth=R.w*Math.max(1,S/136*.8*Math.max(.6,sc));g.strokeStyle=R.c;g.globalAlpha=(.55+.45*Math.min(1,R.e*1.5))*he*al;g.stroke();
-  }}}
-  // theBand's big view: drums, bass and synth under each other. They grow out of one set in the middle
-  // (sp = 0) and glide to their places (sp = 1): the drums rise, the synth sinks, the bass swells out in the middle.
-  let my=cy;
-  if(sp>0){const L=[['d',cy-gap*sp,1],['b',cy,Math.min(1,sp*1.6)],['s',cy+gap*sp,Math.min(1,sp*1.3)]];
-    drawOuter(S,scl);set(WRS.b,cx,cy,scl*(.55+.45*L[1][2]),L[1][2]*(ON.b?1:.35));
-    {const lx=2;g.fillStyle='#fff';g.font='700 '+Math.round(Math.max(11,5*S/136))+'px Archivo,system-ui,sans-serif';g.textAlign='left';g.textBaseline='middle';
-      for(const [q,y] of L){g.globalAlpha=.6*Math.max(0,(sp-.6)/.4);g.fillText(({d:'TROMMER',b:'BASS',s:'SYNTH'})[q],lx,y)}g.globalAlpha=1}}
-  else set(WRS[inst==='a'?'d':inst],cx,cy,1,1);
+    g.closePath();g.lineWidth=R.w*Math.max(1,k0*.8*Math.max(.6,sc));g.strokeStyle=R.c;g.globalAlpha=(.55+.45*Math.min(1,R.e*1.5))*he*al;g.stroke();
+  }};
+  if(sp>0){const st=mkSet(-1),aB=Math.min(1,sp*1.5),aS=Math.min(1,sp*1.25),sB=lerp(1,scB);
+    st(WRS.b,lerp(cx,cx-S/4),lerp(cy,yB),sB*(.55+.45*aB),aB*(ON.b?1:.35));
+    st(WRS.s,lerp(cx,cx+S/4),lerp(cy,yB),sB*(.55+.45*aS),aS*(ON.s?1:.35));
+    // names, left-aligned: drums at the left edge, bass and synth over their own column
+    g.fillStyle='#fff';g.font='700 '+Math.round(Math.max(11,5*k0))+'px Archivo,system-ui,sans-serif';g.textAlign='left';g.textBaseline='middle';
+    g.globalAlpha=.6*Math.max(0,(sp-.6)/.4);const ly=yB-D*scB/2-2;
+    g.fillText('TROMMER',2,top+8);g.fillText('BASS',2,ly);g.fillText('SYNTH',cx+2,ly);g.globalAlpha=1}
+  if(tapNum!==null&&tapNum>=1&&tapNum<=4){
+    // the new ring shows at once, together with the number; the previous one fades out quickly from the same moment
+    const n=4-tapNum,CD=[WR[2],WR[1],WR[0],{r:.43,w:3,c:'#4cc26e'}],pa=n>0?Math.max(0,1-rt/.05):0;
+    ring(CD[Math.max(0,n-1)],pa,dY);ring(CD[n],1,dY);g.globalAlpha=1;
+    g.fillStyle='#fff';g.font='800 '+Math.round(30*k)+'px Archivo,system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(String(tapNum),dX,dY+k);return}
+  mkSet(hd)(WRS[inst==='a'?'d':inst],dX,dY,dS,all?(ON.d?1:.35):1);
   g.globalAlpha=1;
   if(endA>0&&tapNum===null){g.globalAlpha=endA;g.fillStyle='#ff8a2b';
     // a filled square: the stop symbol, slightly rounded, growing a little as it fades in
-    const a=22*k*(.85+.15*endA)*(1-.35*sp),r=2.5*k;g.beginPath();if(g.roundRect)g.roundRect(cx-a/2,my-a/2,a,a,r);else g.rect(cx-a/2,my-a/2,a,a);g.fill();g.globalAlpha=1}
-  if(tapNum===null&&cntStart===null&&endA<.5&&(ON.b||ON.s)){g.fillStyle='rgba(255,255,255,.92)';g.font='800 '+Math.round(20*k*(1-.45*sp))+'px Archivo,system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(NOTE[root]+rootQ,cx,my+k)}
-  if(tapNum!==null){g.fillStyle='#fff';g.font='800 '+Math.round(30*k)+'px Archivo,system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(String(tapNum),cx,cy+k)}
+    const a=22*k*(.85+.15*endA),r=2.5*k;g.beginPath();if(g.roundRect)g.roundRect(dX-a/2,dY-a/2,a,a,r);else g.rect(dX-a/2,dY-a/2,a,a);g.fill();g.globalAlpha=1}
+  if(tapNum===null&&cntStart===null&&endA<.5&&(ON.b||ON.s)){g.fillStyle='rgba(255,255,255,.92)';g.font='800 '+Math.round(20*k)+'px Archivo,system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(NOTE[root]+rootQ,dX,dY+k)}
+  if(tapNum!==null){g.fillStyle='#fff';g.font='800 '+Math.round(30*k)+'px Archivo,system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(String(tapNum),dX,dY+k)}
 }
 const tHits=[];function tone_(t,d){tHits.push([t,d]);if(tHits.length>24)tHits.shift()}
 // is the mic (analysed over the last ~90 ms) likely hearing one of our own tonal drums right now?
@@ -1708,7 +1707,7 @@ for(const el of [$('grid')]){
 chips();grid();
 
 // Home-screen apps keep an old copy of the page: look for a newer version and load it
-const APPV=9;
+const APPV=10;
 async function checkUpdate(){
   try{const ac=new AbortController();setTimeout(()=>ac.abort(),6000);const r=await fetch('./?nocache='+Date.now(),{cache:'no-store',signal:ac.signal});const t=await r.text();
     const m=t.match(/const APPV=(\d+);/);
