@@ -23,7 +23,7 @@ html,body,button,input,label,canvas{touch-action:manipulation}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
 main{max-width:720px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) 16px 40px}
-body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(120% 90% at 50% 35%,#24130e 0%,#120806 45%,#030205 100%)}
+body::before{content:none}
 button{font:inherit;color:inherit;cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:0 16px;background:var(--soft)}
 button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -32,7 +32,19 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 <body>
 <main>
 <style>
-header{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.appsw{flex:1;position:relative;height:40px;overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab;-webkit-mask-image:linear-gradient(90deg,#000 80%,transparent);mask-image:linear-gradient(90deg,#000 80%,transparent)}
+.apptr{position:absolute;inset:0;will-change:transform}
+.apptr h1{position:absolute;top:0;left:0;width:100%;white-space:nowrap;line-height:40px!important}
+.appdots{display:flex;gap:6px;flex:none}
+.appdots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.3);transition:background .2s,transform .2s}
+.appdots i.on{background:var(--acc);transform:scale(1.25)}
+.bgs{position:fixed;inset:0;z-index:-1;pointer-events:none}
+.bgs i{position:absolute;inset:0;opacity:0}
+.bgs i[data-v="0"]{background:radial-gradient(120% 90% at 50% 35%,#24130e 0%,#120806 45%,#030205 100%)}
+.bgs i[data-v="1"]{background:radial-gradient(120% 90% at 50% 35%,#170d22 0%,#0b0612 45%,#030205 100%)}
+.bgs i[data-v="2"]{background:radial-gradient(120% 90% at 50% 35%,#0d1f15 0%,#07120c 45%,#020403 100%)}
+.bgs i[data-v="3"]{background:radial-gradient(120% 90% at 50% 35%,#0e1733 0%,#070b1c 45%,#020307 100%)}
 h1{font-size:34px;line-height:1.05;margin:0;font-weight:800}
 .read{display:grid;grid-template-columns:1fr auto;align-items:center;gap:12px;margin:20px 0 8px}
 .bpm{font-size:clamp(88px,26vw,150px);font-weight:800;line-height:.9;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
@@ -46,7 +58,8 @@ h1{font-size:34px;line-height:1.05;margin:0;font-weight:800}
 .meter{height:2px;background:var(--soft);border-radius:1px;overflow:hidden;margin:8px 0 14px}
 .meter i{display:block;height:100%;width:0;background:var(--acc);transition:width .05s}
 </style>
-<header><h1>theBand</h1></header>
+<header><div class="appsw" id="appsw" role="tablist" aria-label="Sveip for å bytte instrument"><div class="apptr" id="apptr"></div></div><div class="appdots" id="appdots" aria-hidden="true"><i></i><i></i><i></i><i></i></div></header>
+<div class="bgs" aria-hidden="true"><i data-v="0"></i><i data-v="1"></i><i data-v="2"></i><i data-v="3"></i></div>
 <div class="read">
   <div class="bpm"><span id="bpm">100</span><small>BPM</small></div>
   <div class="dots nomic"><canvas id="wave" aria-hidden="true"></canvas><canvas id="gwave" title="Gitar" aria-hidden="true"></canvas></div>
@@ -156,6 +169,8 @@ h2{margin:0}
 .itabs button.off{opacity:.45;text-decoration:line-through}
 .addl{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:12px}.addl:empty{display:none}
 .addl button{min-height:40px;padding:0 14px;font-size:14px;font-weight:700;background:transparent;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.18)}
+.wgrp{flex:0 0 100%;text-align:center;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.55;margin:6px 0 -6px}
+.wgrp:first-child{margin-top:0}
 .ion{justify-content:center;font-size:14px;margin:0 0 6px;min-height:40px!important}
 .sh-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
 .sh-h h2{font-size:18px;font-weight:800;opacity:1}
@@ -327,7 +342,7 @@ html.noscroll::-webkit-scrollbar,html.noscroll body::-webkit-scrollbar{display:n
   <h3>Stil og egne mønstre</h3>
   <ul>
     <li>Bytt stil med pilene ‹ › eller ved å sveipe sideveis på stilnavnet. Stilen gjelder hele bandet.</li>
-    <li>Fanene Trommer, Bass og Synth viser hjulene for hvert instrument. Bryteren under fanene slår instrumentet av eller på.</li>
+    <li>Sveip sidelengs på navnet øverst (eller trykk på det) for å gå rundt mellom theBand, Trommis, Bassa og Synthic. theBand viser hjulene til alle instrumentene som er på. Trommis, Bassa og Synthic viser ett instrument, med en bryter som slår det av eller på.</li>
     <li>Hvert hjul er én lyd, og prikkene er slagene. Dra opp på et hjul for flere slag og ned for færre. Trykk på en prikk for å slå den av eller på. Trykk i midten for å flytte slagene ett steg.</li>
     <li><b>Bass:</b> grunntone, kvint og oktav. Stilene spiller grunntonen i en egen rytme som går sammen med basstromma, og oktaver i disco og funk.</li>
     <li>Hjul uten slag vises ikke. Knappene under hjulene, for eksempel «+ Kvint», legger dem til. Drar du et hjul ned til null slag, forsvinner det.</li>
@@ -352,7 +367,7 @@ html.noscroll::-webkit-scrollbar,html.noscroll body::-webkit-scrollbar{display:n
     <li><b>Innstillinger:</b> Volum, mikrofon og skjerm.</li>
     <li>Bandet prøver å spille videre når skjermen er av, men iPhone kan stoppe det. La «Hold skjermen på» stå på for å være sikker.</li>
   </ul>
-  <p style="font-size:13px;opacity:.6;margin:16px 0 0">v. 0.002</p>
+  <p style="font-size:13px;opacity:.6;margin:16px 0 0">v. 0.003</p>
 </div>
 </section>
 <nav class="bar" aria-label="Meny"><button data-sh="stil" aria-pressed="false" aria-label="Spilling"><svg viewBox="0 0 24 24"><ellipse cx="6" cy="18" rx="2.8" ry="2.3" fill="currentColor"/><ellipse cx="17" cy="16" rx="2.8" ry="2.3" fill="currentColor"/><path d="M8.7 18V6l11-2.5V16"/></svg><span>Spilling</span></button><button data-sh="lyd" aria-pressed="false" aria-label="Lyd"><svg viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg><span>Lyd</span></button><button data-sh="inst" aria-pressed="false" aria-label="Innstillinger"><svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span>Innstillinger</span></button><button data-sh="hjelp" aria-pressed="false" aria-label="Hjelp"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.6v.6"/><circle cx="12" cy="17.3" r=".6" fill="currentColor"/></svg><span>Hjelp</span></button></nav>
@@ -1491,7 +1506,7 @@ function grid(){
   const keys=Object.keys(STY),ix=keys.indexOf(style);
   const head='<button class="ga" data-d="-1" aria-label="Forrige stil">‹</button><b class="'+(swipeDir>0?'in-l':swipeDir<0?'in-r':'')+'">'+P.n+'</b><button class="ga" data-d="1" aria-label="Neste stil">›</button>';
   swipeDir=0;
-  if(!$('mwheels')){g.innerHTML='<div class="gh" id="ghead">'+head+'</div><div class="itabs" id="itabs"></div><label class="chk ion"><input type="checkbox" id="ion"> <span class="tx" id="ionl"></span></label><div class="wheels" id="mwheels"></div><div class="addl" id="addl"></div>';tabs()}
+  if(!$('mwheels')){g.innerHTML='<div class="gh" id="ghead">'+head+'</div><label class="chk ion"><input type="checkbox" id="ion"> <span class="tx" id="ionl"></span></label><div class="wheels" id="mwheels"></div><div class="addl" id="addl"></div>';tabs()}
   else $('ghead').innerHTML=head;
   const L=curLanes(),sig=L.map(x=>x.join(':')).join('|');
   if(sig!==mwSig){mwSig=sig;WL=L;renderWheels('mwheels')}else WL.forEach(([k])=>paintWheel(k));
@@ -1510,7 +1525,6 @@ $('kits').onclick=async e=>{const b=e.target.closest('button');if(!b)return;kit=
 kits();kitInfo();
 
 // ---- theBand controls: tabs, instruments on/off and volume, bass and synth sounds, how the notes are found
-$('grid').addEventListener('click',e=>{const b=e.target.closest('.itabs button');if(!b)return;inst=b.dataset.i;try{localStorage.setItem('theband-tab',inst)}catch(x){}grid();tabs();haptic()});
 $('grid').addEventListener('change',e=>{if(e.target.id==='ion')setOn(inst,e.target.checked)});
 $('grid').addEventListener('click',e=>{const b=e.target.closest('.addl button');if(!b)return;const k=b.dataset.add;muted[k]=false;wrot[k]=k==='BO'?4:0;density(k,k==='SP'?1:k==='SA'?8:2)});
 for(const k of ['d','b','s']){$('on-'+k).checked=ON[k];$('on-'+k).onchange=e=>setOn(k,e.target.checked);
@@ -1552,17 +1566,48 @@ const NAMES={
   cajon:{K:'Bass',S:'Slag',R:'Kantslag',H:'Shaker',O:'Shaker',T:'Tamburin',M:'Shaker',V:'Claves',Q:'Conga',U:'Tumba',P:'Cáscara',N:'Bongo',D:'Bongo dyp',I:'Timbal',A:'Clap'}};
 function laneName(k){return (NAMES[curKit()]||NAMES.ekte)[k]}
 // which wheels show: the drums, the bass or the synth (tabs above the wheels)
-let inst='d';try{const v=localStorage.getItem('theband-tab');if(['d','b','s'].includes(v))inst=v}catch(e){}
+let inst='a';try{const v=localStorage.getItem('theband-tab');if(['a','d','b','s'].includes(v))inst=v}catch(e){}
 const INAME={d:'Trommer',b:'Bass',s:'Synth'},ION={d:'Trommene spiller',b:'Bassen spiller',s:'Synthen spiller'};
 const BSN={BR:'Grunntone',BF:'Kvint',BO:'Oktav',SP:'Flate',SA:'Arpeggio',SS:'Stikk'};
 const used=k=>/[Xxg]/.test(lane16(k));
-function curLanes(){const P=STY[style];if(inst==='b')return BL.filter(used).map(k=>[k,BSN[k]]);if(inst==='s')return SL.filter(used).map(k=>[k,BSN[k]]);
+const drumLanes=()=>LANE_ORDER.filter(k=>typeof STY[style][k]==='string').map(k=>[k,laneName(k)]);
+function curLanes(){const P=STY[style];if(inst==='a')return [...(ON.d?drumLanes():[]),...(ON.b?BL.filter(used).map(k=>[k,BSN[k]]):[]),...(ON.s?SL.filter(used).map(k=>[k,BSN[k]]):[])];if(inst==='b')return BL.filter(used).map(k=>[k,BSN[k]]);if(inst==='s')return SL.filter(used).map(k=>[k,BSN[k]]);
   return LANE_ORDER.filter(k=>typeof P[k]==='string').map(k=>[k,laneName(k)])}
-function tabs(){const b=$('itabs');if(!b)return;
-  b.innerHTML=['d','b','s'].map(k=>'<button data-i="'+k+'" aria-pressed="'+(k===inst)+'" class="'+(ON[k]?'':'off')+'">'+INAME[k]+'</button>').join('');
-  $('ion').checked=ON[inst];$('ionl').textContent=ION[inst];
+function tabs(){const c=$('ion');if(!c)return;const a=inst==='a';c.closest('.ion').style.display=a?'none':'';
+  if(!a){c.checked=ON[inst];$('ionl').textContent=ION[inst]}
   for(const k of ['d','b','s']){const c=$('on-'+k);if(c)c.checked=ON[k]}}
-function setOn(k,v){ON[k]=v;try{localStorage.setItem('theband-on',JSON.stringify(ON))}catch(e){}if(!v&&k==='s'&&ctx)letGo(ctx.currentTime);tabs();haptic()}
+function setOn(k,v){ON[k]=v;try{localStorage.setItem('theband-on',JSON.stringify(ON))}catch(e){}if(!v&&k==='s'&&ctx)letGo(ctx.currentTime);tabs();if(inst==='a'&&$('mwheels'))grid();haptic()}
+// ---- the app name at the top: swipe sideways to go round theBand, Trommis, Bassa and Synthic, without end
+const VIEWS=['a','d','b','s'],VNAME=['theBand','Trommis','Bassa','Synthic'],VBG=['#060302','#050308','#030604','#03040a'];
+let vpos=Math.max(0,VIEWS.indexOf(inst)); // where the carousel stands; whole numbers are the apps, wrapping round
+const vmod=i=>((i%4)+4)%4;
+function vpaint(off){ // off: how far the finger has moved, as a share of the width (-1..1)
+  const w=$('appsw').clientWidth||300,tr=$('apptr');
+  tr.innerHTML=[-1,0,1].map(d=>'<h1 style="transform:translateX('+(d*w)+'px)"'+(d?' aria-hidden="true"':'')+'>'+VNAME[vmod(vpos+d)]+'</h1>').join('');
+  tr.style.transform='translateX('+(-off*w)+'px)';
+  const p=vpos+off;document.querySelectorAll('.bgs i').forEach(el=>{const v=+el.dataset.v;let d=Math.abs(p-v)%4;d=Math.min(d,4-d);el.style.opacity=Math.max(0,1-d)});
+  const cur=vmod(Math.round(p));document.querySelectorAll('#appdots i').forEach((el,i)=>el.classList.toggle('on',i===cur));
+}
+function vgo(d){ // settle on the next (d=1) or previous (d=-1) app, or back (d=0), from where the finger left it
+  const tr=$('apptr'),w=$('appsw').clientWidth||300;tr.style.transition='transform .28s cubic-bezier(.2,.8,.3,1)';
+  tr.style.transform='translateX('+(-d*w)+'px)';
+  const bgs=[...document.querySelectorAll('.bgs i')];bgs.forEach(el=>{el.style.transition='opacity .28s';const v=+el.dataset.v;el.style.opacity=v===vmod(vpos+d)?1:0});
+  setTimeout(()=>{tr.style.transition='';bgs.forEach(el=>el.style.transition='');if(d){vpos=vmod(vpos+d);setView(VIEWS[vpos])}vpaint(0)},290);
+  if(d)haptic();
+}
+function setView(v){inst=v;try{localStorage.setItem('theband-tab',v)}catch(x){}
+  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=VBG[VIEWS.indexOf(v)];document.title=VNAME[VIEWS.indexOf(v)];grid();tabs()}
+{let sx=null,sy=0,st=0,dragging=false;const el=$('appsw');
+  el.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY;st=performance.now();dragging=false;try{el.setPointerCapture(e.pointerId)}catch(x){}});
+  el.addEventListener('pointermove',e=>{if(sx===null)return;const dx=e.clientX-sx,dy=e.clientY-sy;
+    if(!dragging){if(Math.abs(dx)<6)return;if(Math.abs(dy)>Math.abs(dx)){sx=null;return}dragging=true}
+    const w=el.clientWidth||300;vpaint(Math.max(-1,Math.min(1,-dx/w)))});
+  const end=e=>{if(sx===null)return;const dx=e.clientX-sx,w=el.clientWidth||300,fast=Math.abs(dx)/(performance.now()-st)>.4;sx=null;
+    if(!dragging){vgo(1);return} // a tap goes to the next app
+    vgo(Math.abs(dx)>w*.22||(fast&&Math.abs(dx)>20)?(dx<0?1:-1):0)};
+  el.addEventListener('pointerup',end);el.addEventListener('pointercancel',()=>{if(sx!==null){sx=null;vgo(0)}});
+  addEventListener('resize',()=>vpaint(0));
+  vpaint(0);{const m=document.querySelector('meta[name=theme-color]');if(m)m.content=VBG[vpos]}}
 let WL=[];
 const hv=(k,i)=>(k==='H'||k==='M')&&i%2?'g':'x';
 function lane16(k){return (STY[style][k]||'').padEnd(16,'.').slice(0,16)}
@@ -1583,7 +1628,8 @@ function paintWheel(k){
     sv.querySelectorAll('.wd').forEach((d,i)=>{const v=at(s,i);if(v)n++;d.classList.toggle('on',!!v);d.setAttribute('r',v?(v>=.8?6.5:5):3.5)});
     sv.querySelector('.wt').textContent=n}
 }
-function renderWheels(id){$(id).innerHTML=WL.map(([k,n])=>'<div class="wh" data-w="'+k+'">'+wheelSVG(k)+'<button class="mu" data-m="'+k+'" aria-pressed="false" aria-label="Demp '+n+'"><svg class="on" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg><svg class="off" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg><span>'+n+'</span></button></div>').join('');WL.forEach(([k])=>paintWheel(k));paintMute()}
+const instOf=k=>BL.includes(k)?'b':SL.includes(k)?'s':'d';
+function renderWheels(id){let last='';$(id).innerHTML=WL.map(([k,n])=>(inst==='a'&&instOf(k)!==last?'<div class="wgrp">'+INAME[last=instOf(k)]+'</div>':'')+'<div class="wh" data-w="'+k+'">'+wheelSVG(k)+'<button class="mu" data-m="'+k+'" aria-pressed="false" aria-label="Demp '+n+'"><svg class="on" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg><svg class="off" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg><span>'+n+'</span></button></div>').join('');WL.forEach(([k])=>paintWheel(k));paintMute()}
 // Mute per drum (K = kick, S = snare/rim/fills, H = hats/tambourine/shaker/cymbal), remembered
 let muted={A:false,K:false,S:false,R:false,H:false,O:false,T:false,M:false,V:false,Q:false,U:false,P:false,N:false,D:false};
 try{Object.assign(muted,JSON.parse(localStorage.getItem('theband-mute')||'{}'))}catch(x){}
@@ -1631,7 +1677,7 @@ for(const el of [$('grid')]){
 chips();grid();
 
 // Home-screen apps keep an old copy of the page: look for a newer version and load it
-const APPV=2;
+const APPV=3;
 async function checkUpdate(){
   try{const ac=new AbortController();setTimeout(()=>ac.abort(),6000);const r=await fetch('./?nocache='+Date.now(),{cache:'no-store',signal:ac.signal});const t=await r.text();
     const m=t.match(/const APPV=(\d+);/);
