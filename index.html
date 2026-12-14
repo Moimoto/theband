@@ -154,6 +154,8 @@ h2{margin:0}
 .itabs button{min-height:40px;padding:0 6px;font-weight:700;font-size:15px;background:transparent;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.18)}
 .itabs button[aria-pressed=true]{background:var(--warm);color:#1a0c04;box-shadow:none}
 .itabs button.off{opacity:.45;text-decoration:line-through}
+.addl{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:12px}.addl:empty{display:none}
+.addl button{min-height:40px;padding:0 14px;font-size:14px;font-weight:700;background:transparent;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.18)}
 .ion{justify-content:center;font-size:14px;margin:0 0 6px;min-height:40px!important}
 .sh-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
 .sh-h h2{font-size:18px;font-weight:800;opacity:1}
@@ -327,7 +329,8 @@ html.noscroll::-webkit-scrollbar,html.noscroll body::-webkit-scrollbar{display:n
     <li>Bytt stil med pilene ‹ › eller ved å sveipe sideveis på stilnavnet. Stilen gjelder hele bandet.</li>
     <li>Fanene Trommer, Bass og Synth viser hjulene for hvert instrument. Bryteren under fanene slår instrumentet av eller på.</li>
     <li>Hvert hjul er én lyd, og prikkene er slagene. Dra opp på et hjul for flere slag og ned for færre. Trykk på en prikk for å slå den av eller på. Trykk i midten for å flytte slagene ett steg.</li>
-    <li><b>Bass:</b> grunntone, kvint og oktav. Stilene spiller bare grunntonen, på slagene til basstromma.</li>
+    <li><b>Bass:</b> grunntone, kvint og oktav. Stilene spiller grunntonen i en egen rytme som går sammen med basstromma, og oktaver i disco og funk.</li>
+    <li>Hjul uten slag vises ikke. Knappene under hjulene, for eksempel «+ Kvint», legger dem til. Drar du et hjul ned til null slag, forsvinner det.</li>
     <li><b>Synth:</b> flate (en akkord som klinger lenge), arpeggio (akkordens toner én og én) og stikk (korte akkordslag).</li>
     <li>Endrer du noe, lagres det som stilen «My Beat».</li>
   </ul>
@@ -349,7 +352,7 @@ html.noscroll::-webkit-scrollbar,html.noscroll body::-webkit-scrollbar{display:n
     <li><b>Innstillinger:</b> Volum, mikrofon og skjerm.</li>
     <li>Bandet prøver å spille videre når skjermen er av, men iPhone kan stoppe det. La «Hold skjermen på» stå på for å være sikker.</li>
   </ul>
-  <p style="font-size:13px;opacity:.6;margin:16px 0 0">v. 0.001</p>
+  <p style="font-size:13px;opacity:.6;margin:16px 0 0">v. 0.002</p>
 </div>
 </section>
 <nav class="bar" aria-label="Meny"><button data-sh="stil" aria-pressed="false" aria-label="Spilling"><svg viewBox="0 0 24 24"><ellipse cx="6" cy="18" rx="2.8" ry="2.3" fill="currentColor"/><ellipse cx="17" cy="16" rx="2.8" ry="2.3" fill="currentColor"/><path d="M8.7 18V6l11-2.5V16"/></svg><span>Spilling</span></button><button data-sh="lyd" aria-pressed="false" aria-label="Lyd"><svg viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg><span>Lyd</span></button><button data-sh="inst" aria-pressed="false" aria-label="Innstillinger"><svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span>Innstillinger</span></button><button data-sh="hjelp" aria-pressed="false" aria-label="Hjelp"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.6v.6"/><circle cx="12" cy="17.3" r=".6" fill="currentColor"/></svg><span>Hjelp</span></button></nav>
@@ -379,26 +382,27 @@ const STY={
 };
 const LANES=[['K','Kick'],['S','Skarp'],['R','Kantslag'],['H','Hihat'],['T','Tamburin'],['M','Shaker']];
 const VEL={X:1,x:.8,g:.35};
-// Bass (BR root, BF fifth, BO octave) and synth (SP pad, SA arpeggio, SS stab) for each style: neutral parts
-// that follow the drums, the same as in Bassa and Synthic.
+// Bass (BR root, BF fifth, BO octave) and synth (SP pad, SA arpeggio, SS stab) for each style. Neutral parts:
+// the bass keeps to the root (and octave in disco and funk) in a rhythm of its own that plays with the kick,
+// the synth holds long pads or runs a steady arpeggio.
 const BANDSTY={
-  rock:{BR:'X.......X.x.....',BF:'',BO:'',bkit:'finger',blen:.95,SP:'X...............',SA:'',SS:'',skit:'flate',slen:1},
-  pop:{BR:'X.....x.X.......',BF:'',BO:'',bkit:'finger',blen:.95,SP:'X...............',SA:'x.x.x.x.x.x.x.x.',SS:'',skit:'flate',slen:1},
-  funk:{BR:'X.x....x..x.....',BF:'',BO:'',bkit:'finger',blen:.7,SP:'',SA:'xxxxxxxxxxxxxxxx',SS:'',skit:'pluck',slen:.8},
-  halv:{BR:'X.........x.....',BF:'',BO:'',bkit:'finger',blen:1,SP:'X...............',SA:'',SS:'',skit:'strykere',slen:1},
-  disco:{BR:'X...x...X...x...',BF:'',BO:'',bkit:'finger',blen:.8,SP:'X...............',SA:'x.x.x.x.x.x.x.x.',SS:'',skit:'strykere',slen:1},
-  ballade:{BR:'X.......x.....x.',BF:'',BO:'',bkit:'finger',blen:1,SP:'X...............',SA:'',SS:'',skit:'strykere',slen:1},
-  country:{BR:'X.......x.......',BF:'',BO:'',bkit:'kontra',blen:.9,SP:'X...............',SA:'',SS:'',skit:'orgel',slen:1},
-  train:{BR:'X...x...X...x...',BF:'',BO:'',bkit:'kontra',blen:.8,SP:'',SA:'x.x.x.x.x.x.x.x.',SS:'',skit:'pluck',slen:.8},
-  folk:{BR:'X.....x...x.....',BF:'',BO:'',bkit:'kontra',blen:.95,SP:'X...............',SA:'',SS:'',skit:'strykere',slen:1},
-  latin:{BR:'X.......X.......',BF:'',BO:'',bkit:'kontra',blen:.95,SP:'',SA:'x.x.x.x.x.x.x.x.',SS:'',skit:'pluck',slen:.8},
-  edm:{BR:'X...X...X...X...',BF:'',BO:'',bkit:'synth',blen:.8,SP:'X...............',SA:'xxxxxxxxxxxxxxxx',SS:'',skit:'pluck',slen:1},
-  elektronika:{BR:'X.......x.x.....',BF:'',BO:'',bkit:'synth',blen:.9,SP:'',SA:'xxxxxxxxxxxxxxxx',SS:'',skit:'pluck',slen:.8},
-  punk:{BR:'X.x.x.x.X.x.x.x.',BF:'',BO:'',bkit:'plekter',blen:.85,SP:'X...............',SA:'',SS:'',skit:'supersaw',slen:1},
-  indie:{BR:'X.x...x...x...x.',BF:'',BO:'',bkit:'plekter',blen:.9,SP:'X...............',SA:'x.x.x.x.x.x.x.x.',SS:'',skit:'flate',slen:1},
-  bossa:{BR:'X.......X.......',BF:'',BO:'',bkit:'kontra',blen:.95,SP:'X.......X.......',SA:'',SS:'',skit:'elpiano',slen:1},
-  salsa:{BR:'X.......X.......',BF:'',BO:'',bkit:'kontra',blen:.95,SP:'',SA:'x.x.x.x.x.x.x.x.',SS:'',skit:'pluck',slen:.8},
-  rap:{BR:'X.....x...X.....',BF:'',BO:'',bkit:'sub',blen:.95,SP:'X...............',SA:'',SS:'',skit:'flate',slen:1}
+  rock:{BR:'X.x.x.x.X.x.x.x.',BF:'',BO:'',bkit:'finger',blen:0.7,SP:'X...............',SA:'',SS:'',skit:'flate',slen:1},
+  pop:{BR:'X...x.x.X...x.x.',BF:'',BO:'',bkit:'finger',blen:0.85,SP:'X...............',SA:'x.x.x.x.x.x.x.x.',SS:'',skit:'flate',slen:1},
+  funk:{BR:'X..x..x...x.x...',BF:'',BO:'....x.......x..x',bkit:'finger',blen:0.55,SP:'',SA:'xxxxxxxxxxxxxxxx',SS:'',skit:'pluck',slen:.8},
+  halv:{BR:'X.......x.x.....',BF:'',BO:'',bkit:'finger',blen:0.95,SP:'X...............',SA:'',SS:'',skit:'strykere',slen:1},
+  disco:{BR:'X...X...X...X...',BF:'',BO:'..x...x...x...x.',bkit:'finger',blen:0.6,SP:'X...............',SA:'x.x.x.x.x.x.x.x.',SS:'',skit:'strykere',slen:1},
+  ballade:{BR:'X.......X...x...',BF:'',BO:'',bkit:'finger',blen:1,SP:'X...............',SA:'',SS:'',skit:'strykere',slen:1},
+  country:{BR:'X...x...X...x...',BF:'',BO:'',bkit:'kontra',blen:0.8,SP:'X...............',SA:'',SS:'',skit:'orgel',slen:1},
+  train:{BR:'X...x...X...x...',BF:'',BO:'',bkit:'kontra',blen:0.75,SP:'',SA:'x.x.x.x.x.x.x.x.',SS:'',skit:'pluck',slen:.8},
+  folk:{BR:'X.....x.X.......',BF:'',BO:'',bkit:'kontra',blen:0.95,SP:'X...............',SA:'',SS:'',skit:'strykere',slen:1},
+  latin:{BR:'...X..x....X..x.',BF:'',BO:'',bkit:'kontra',blen:0.9,SP:'',SA:'x.x.x.x.x.x.x.x.',SS:'',skit:'pluck',slen:.8},
+  edm:{BR:'..x...x...x...x.',BF:'',BO:'',bkit:'synth',blen:0.6,SP:'X...............',SA:'xxxxxxxxxxxxxxxx',SS:'',skit:'pluck',slen:1},
+  elektronika:{BR:'X..x..x...x..x..',BF:'',BO:'',bkit:'synth',blen:0.7,SP:'',SA:'xxxxxxxxxxxxxxxx',SS:'',skit:'pluck',slen:.8},
+  punk:{BR:'X.x.x.x.X.x.x.x.',BF:'',BO:'',bkit:'plekter',blen:0.7,SP:'X...............',SA:'',SS:'',skit:'supersaw',slen:1},
+  indie:{BR:'X..x..x.X..x..x.',BF:'',BO:'',bkit:'plekter',blen:0.8,SP:'X...............',SA:'x.x.x.x.x.x.x.x.',SS:'',skit:'flate',slen:1},
+  bossa:{BR:'X..x....X..x....',BF:'',BO:'',bkit:'kontra',blen:0.9,SP:'X.......X.......',SA:'',SS:'',skit:'elpiano',slen:1},
+  salsa:{BR:'...X..x....X..x.',BF:'',BO:'',bkit:'kontra',blen:0.9,SP:'',SA:'x.x.x.x.x.x.x.x.',SS:'',skit:'pluck',slen:.8},
+  rap:{BR:'X..x..x...X..x..',BF:'',BO:'',bkit:'sub',blen:0.85,SP:'X...............',SA:'',SS:'',skit:'flate',slen:1}
 };
 for(const k in BANDSTY)if(STY[k])Object.assign(STY[k],BANDSTY[k]);
 let style='rock',bpm=100,vol=.8,sens=.55;
@@ -1487,13 +1491,16 @@ function grid(){
   const keys=Object.keys(STY),ix=keys.indexOf(style);
   const head='<button class="ga" data-d="-1" aria-label="Forrige stil">‹</button><b class="'+(swipeDir>0?'in-l':swipeDir<0?'in-r':'')+'">'+P.n+'</b><button class="ga" data-d="1" aria-label="Neste stil">›</button>';
   swipeDir=0;
-  if(!$('mwheels')){g.innerHTML='<div class="gh" id="ghead">'+head+'</div><div class="itabs" id="itabs"></div><label class="chk ion"><input type="checkbox" id="ion"> <span class="tx" id="ionl"></span></label><div class="wheels" id="mwheels"></div>';tabs()}
+  if(!$('mwheels')){g.innerHTML='<div class="gh" id="ghead">'+head+'</div><div class="itabs" id="itabs"></div><label class="chk ion"><input type="checkbox" id="ion"> <span class="tx" id="ionl"></span></label><div class="wheels" id="mwheels"></div><div class="addl" id="addl"></div>';tabs()}
   else $('ghead').innerHTML=head;
   const L=curLanes(),sig=L.map(x=>x.join(':')).join('|');
   if(sig!==mwSig){mwSig=sig;WL=L;renderWheels('mwheels')}else WL.forEach(([k])=>paintWheel(k));
   cells.length=0;for(let i=0;i<16;i++)cells.push([]);
-  curCol=-1;
+  curCol=-1;addRow();
 }
+// the empty bass and synth wheels, as buttons that add them back
+function addRow(){const a=$('addl');if(!a)return;const L=inst==='b'?BL:inst==='s'?SL:[];
+  a.innerHTML=L.filter(k=>!used(k)).map(k=>'<button data-add="'+k+'">+ '+BSN[k]+'</button>').join('')}
 try{const e=JSON.parse(localStorage.getItem('theband-egen')||'null');if(e&&typeof e.K==='string')STY.egen=Object.assign({},e,{n:'My Beat'})}catch(x){}
 function chips(){if(!$('styles'))return; // the style list now lives only in the beat field
   $('styles').innerHTML=Object.entries(STY).map(([k,s])=>'<button data-s="'+k+'" aria-pressed="'+(k===style)+'">'+s.n+'</button>').join('');
@@ -1505,6 +1512,7 @@ kits();kitInfo();
 // ---- theBand controls: tabs, instruments on/off and volume, bass and synth sounds, how the notes are found
 $('grid').addEventListener('click',e=>{const b=e.target.closest('.itabs button');if(!b)return;inst=b.dataset.i;try{localStorage.setItem('theband-tab',inst)}catch(x){}grid();tabs();haptic()});
 $('grid').addEventListener('change',e=>{if(e.target.id==='ion')setOn(inst,e.target.checked)});
+$('grid').addEventListener('click',e=>{const b=e.target.closest('.addl button');if(!b)return;const k=b.dataset.add;muted[k]=false;wrot[k]=k==='BO'?4:0;density(k,k==='SP'?1:k==='SA'?8:2)});
 for(const k of ['d','b','s']){$('on-'+k).checked=ON[k];$('on-'+k).onchange=e=>setOn(k,e.target.checked);
   $('iv-'+k).value=IVOL[k];$('iv-'+k).oninput=e=>{IVOL[k]=+e.target.value;setIVol();try{localStorage.setItem('theband-ivol',JSON.stringify(IVOL))}catch(x){}}}
 function bkits(){$('bkits').innerHTML=Object.entries(BKITS).map(([k,s])=>'<button data-k="'+k+'" aria-pressed="'+(k===bkit)+'">'+s.n+'</button>').join('');
@@ -1535,6 +1543,7 @@ if($('styles'))$('styles').onclick=e=>{const b=e.target.closest('button');if(!b)
 // Beat editor: one wheel per drum (16 steps round the ring).
 // Drag round the ring = more/fewer hits spread evenly; tap a dot = toggle; tap the middle = shift one step.
 const LANE_ORDER=['K','S','A','R','H','O','T','V','P','N','D','M','Q','U'],wrot={A:0,K:0,S:0,R:0,H:0,O:0,T:0,M:0,V:0,Q:0,U:0,P:0,N:0,D:0};
+for(const k of [...BL,...SL])wrot[k]=0; // bass and synth wheels turn too
 const NAMES={
   ekte:{K:'Kick',S:'Skarp',R:'Kantslag',H:'Hihat',O:'Åpen hihat',T:'Tamburin',M:'Maracas',V:'Claves',Q:'Conga',U:'Tumba',P:'Cáscara',N:'Bongo',D:'Bongo dyp',I:'Timbal',A:'Clap'},
   myk:{K:'Kick',S:'Kantslag',R:'Kantslag',H:'Maracas',O:'Tamburin',T:'Tamburin',M:'Maracas',V:'Claves',Q:'Conga',U:'Tumba',P:'Cáscara',N:'Bongo',D:'Bongo dyp',I:'Timbal',A:'Clap'},
@@ -1546,7 +1555,8 @@ function laneName(k){return (NAMES[curKit()]||NAMES.ekte)[k]}
 let inst='d';try{const v=localStorage.getItem('theband-tab');if(['d','b','s'].includes(v))inst=v}catch(e){}
 const INAME={d:'Trommer',b:'Bass',s:'Synth'},ION={d:'Trommene spiller',b:'Bassen spiller',s:'Synthen spiller'};
 const BSN={BR:'Grunntone',BF:'Kvint',BO:'Oktav',SP:'Flate',SA:'Arpeggio',SS:'Stikk'};
-function curLanes(){const P=STY[style];if(inst==='b')return BL.map(k=>[k,BSN[k]]);if(inst==='s')return SL.map(k=>[k,BSN[k]]);
+const used=k=>/[Xxg]/.test(lane16(k));
+function curLanes(){const P=STY[style];if(inst==='b')return BL.filter(used).map(k=>[k,BSN[k]]);if(inst==='s')return SL.filter(used).map(k=>[k,BSN[k]]);
   return LANE_ORDER.filter(k=>typeof P[k]==='string').map(k=>[k,laneName(k)])}
 function tabs(){const b=$('itabs');if(!b)return;
   b.innerHTML=['d','b','s'].map(k=>'<button data-i="'+k+'" aria-pressed="'+(k===inst)+'" class="'+(ON[k]?'':'off')+'">'+INAME[k]+'</button>').join('');
@@ -1621,7 +1631,7 @@ for(const el of [$('grid')]){
 chips();grid();
 
 // Home-screen apps keep an old copy of the page: look for a newer version and load it
-const APPV=1;
+const APPV=2;
 async function checkUpdate(){
   try{const ac=new AbortController();setTimeout(()=>ac.abort(),6000);const r=await fetch('./?nocache='+Date.now(),{cache:'no-store',signal:ac.signal});const t=await r.text();
     const m=t.match(/const APPV=(\d+);/);
