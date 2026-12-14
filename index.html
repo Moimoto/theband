@@ -349,7 +349,7 @@ html.noscroll::-webkit-scrollbar,html.noscroll body::-webkit-scrollbar{display:n
     <li>Sveip sidelengs på navnet øverst (eller trykk på det) for å gå rundt mellom theBand, Trommis, Bassa og Synthic. theBand viser hjulene til alle instrumentene som er på, og den store visningen har trommene øverst i vanlig størrelse, og bass og synth mindre ved siden av hverandre under. Trommis, Bassa og Synthic viser ett instrument. Instrumentene slår du av og på under Lyd.</li>
     <li>Hvert hjul er én lyd, og prikkene er slagene. Dra opp på et hjul for flere slag og ned for færre. Trykk på en prikk for å slå den av eller på. Trykk i midten for å flytte slagene ett steg.</li>
     <li><b>Bass:</b> grunntone, kvint og oktav. Stilene spiller grunntonen i en egen rytme som går sammen med basstromma, og oktaver i disco og funk.</li>
-    <li>Hjul uten slag vises ikke. Knappene under hjulene, for eksempel «+ Kvint», legger dem til. Drar du et hjul ned til null slag, forsvinner det.</li>
+    <li>Bassa og Synthic viser alle tre hjulene, også de uten slag. Dra et hjul opp for å gi det slag. I theBand vises bare hjulene som har slag.</li>
     <li><b>Synth:</b> flate (en akkord som klinger lenge), arpeggio (akkordens toner én og én) og stikk (korte akkordslag).</li>
     <li>Endrer du noe, lagres det som stilen «My Beat».</li>
   </ul>
@@ -371,7 +371,7 @@ html.noscroll::-webkit-scrollbar,html.noscroll body::-webkit-scrollbar{display:n
     <li><b>Innstillinger:</b> Volum, mikrofon og skjerm.</li>
     <li>Bandet prøver å spille videre når skjermen er av, men iPhone kan stoppe det. La «Hold skjermen på» stå på for å være sikker.</li>
   </ul>
-  <p style="font-size:13px;opacity:.6;margin:16px 0 0">v. 0.014</p>
+  <p style="font-size:13px;opacity:.6;margin:16px 0 0">v. 0.015</p>
 </div>
 </section>
 <nav class="bar" aria-label="Meny"><button data-sh="stil" aria-pressed="false" aria-label="Spilling"><svg viewBox="0 0 24 24"><ellipse cx="6" cy="18" rx="2.8" ry="2.3" fill="currentColor"/><ellipse cx="17" cy="16" rx="2.8" ry="2.3" fill="currentColor"/><path d="M8.7 18V6l11-2.5V16"/></svg><span>Spilling</span></button><button data-sh="lyd" aria-pressed="false" aria-label="Lyd"><svg viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg><span>Lyd</span></button><button data-sh="inst" aria-pressed="false" aria-label="Innstillinger"><svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span>Innstillinger</span></button><button data-sh="hjelp" aria-pressed="false" aria-label="Hjelp"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.6v.6"/><circle cx="12" cy="17.3" r=".6" fill="currentColor"/></svg><span>Hjelp</span></button></nav>
@@ -1551,7 +1551,8 @@ function grid(){
   curCol=-1;addRow();
 }
 // the empty bass and synth wheels, as buttons that add them back
-function addRow(){const a=$('addl');if(!a)return;const L=inst==='b'?BL:inst==='s'?SL:[];
+function addRow(){const a=$('addl');if(!a)return;const L=[]; // no + buttons: every wheel is shown
+  
   a.innerHTML=L.filter(k=>!used(k)).map(k=>'<button data-add="'+k+'">+ '+BSN[k]+'</button>').join('')}
 try{const e=JSON.parse(localStorage.getItem('theband-egen')||'null');if(e&&typeof e.K==='string')STY.egen=Object.assign({},e,{n:'My Beat'})}catch(x){}
 function chips(){if(!$('styles'))return; // the style list now lives only in the beat field
@@ -1608,7 +1609,7 @@ const INAME={d:'Trommer',b:'Bass',s:'Synth'},ION={d:'Trommene spiller',b:'Bassen
 const BSN={BR:'Grunntone',BF:'Kvint',BO:'Oktav',SP:'Flate',SA:'Arpeggio',SS:'Stikk'};
 const used=k=>/[Xxg]/.test(lane16(k));
 const drumLanes=()=>LANE_ORDER.filter(k=>typeof STY[style][k]==='string').map(k=>[k,laneName(k)]);
-function curLanes(){const P=STY[style];if(inst==='a')return [...(ON.d?drumLanes():[]),...(ON.b?BL.filter(used).map(k=>[k,BSN[k]]):[]),...(ON.s?SL.filter(used).map(k=>[k,BSN[k]]):[])];if(inst==='b')return BL.filter(used).map(k=>[k,BSN[k]]);if(inst==='s')return SL.filter(used).map(k=>[k,BSN[k]]);
+function curLanes(){const P=STY[style];if(inst==='a')return [...(ON.d?drumLanes():[]),...(ON.b?BL.filter(used).map(k=>[k,BSN[k]]):[]),...(ON.s?SL.filter(used).map(k=>[k,BSN[k]]):[])];if(inst==='b')return BL.map(k=>[k,BSN[k]]); // Bassa and Synthic show all three wheels, empty ones tooif(inst==='s')return SL.map(k=>[k,BSN[k]]);
   return LANE_ORDER.filter(k=>typeof P[k]==='string').map(k=>[k,laneName(k)])}
 function tabs(){for(const k of ['d','b','s']){const c=$('on-'+k);if(c)c.checked=ON[k]}const c=$('ion');if(!c)return;const a=inst==='a';c.closest('.ion').style.display=a?'none':'';
   if(!a){c.checked=ON[inst];$('ionl').textContent=ION[inst]}
@@ -1718,7 +1719,7 @@ for(const el of [$('grid')]){
 chips();grid();
 
 // Home-screen apps keep an old copy of the page: look for a newer version and load it
-const APPV=14;
+const APPV=15;
 async function checkUpdate(){
   try{const ac=new AbortController();setTimeout(()=>ac.abort(),6000);const r=await fetch('./?nocache='+Date.now(),{cache:'no-store',signal:ac.signal});const t=await r.text();
     const m=t.match(/const APPV=(\d+);/);
